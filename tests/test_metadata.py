@@ -40,9 +40,16 @@ class TestPackaging(unittest.TestCase):
         self.assertIn('machaon-mcp = "machaon.mcp_server:main"', pyproject)
 
     def test_docs_extra_declares_the_i18n_plugin_used_by_mkdocs(self):
-        pyproject = read("pyproject.toml")
         mkdocs = read("mkdocs.yml")
         self.assertIn("- i18n:", mkdocs)
+
+    def test_quantize_extra_installs_quanto_and_ninja(self):
+        pyproject = read("pyproject.toml")
+        match = re.search(r"^quantize = \[(.*?)\]$", pyproject, re.M)
+        self.assertIsNotNone(match)
+        extra = match.group(1)
+        self.assertIn("optimum-quanto", extra)
+        self.assertIn("ninja", extra)
         self.assertIn("mkdocs-static-i18n", pyproject)
 
     def test_core_dependency_is_still_numpy_only(self):
