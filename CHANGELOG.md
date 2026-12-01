@@ -267,6 +267,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `machaon program-verify --check-model` ends with one `verification`
+  verdict; a waived margin prints `verification: FAIL (margin waived)`.
 - `machaon first` prints the saved-byte verification before the next-step
   hint and share command, so the share suggestion follows a verified result.
 - `verify_program_report` now returns `model_check.margin_passed`,

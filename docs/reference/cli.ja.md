@@ -271,6 +271,8 @@ cat program-report.json | machaon program-verify -
 コマンドは失敗し、`--no-margin-gate` を付けると失敗させずに報告だけ行います。
 モデルを読み込まない場合も、実行時に記録された
 余量があれば `recorded margin` として表示します。
+通常出力の最後に `verification` の判定を 1 行で出します。ゲートを免除した場合は
+`verification: FAIL (margin waived)` になります。
 
 `--json` は完全な検証結果を出力します。終了コード `0` はレポートが完全で、要求された
 モデル検査も通過し、実測の余量がプログラムのポリシーを満たしたこと、`1` は要求された

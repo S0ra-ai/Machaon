@@ -250,6 +250,8 @@ cat program-report.json | machaon program-verify -
 位置。模型检查还会报告保存字节的最小余量以及是否满足程序的 `min_margin` 策略；
 实时余量低于策略时命令失败，`--no-margin-gate` 只报告而不失败。不加载模型时，
 如果运行记录中带有余量，也会打印 `recorded margin`。
+人类可读输出最后给出一条 `verification` 结论；豁免门槛时显示
+`verification: FAIL (margin waived)`。
 
 `--json` 输出完整验证结果。退出码 `0` 表示报告完整、请求的模型检查通过，且实时余量满足
 程序策略；`1` 表示请求的保存字节检查失败或余量低于策略；`2` 表示报告格式错误或地址不匹配。

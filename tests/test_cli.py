@@ -480,6 +480,7 @@ class TestCli(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn("margin gate: FAIL", out)
             self.assertIn("below policy 0.250", out)
+            self.assertIn("verification: FAIL", out)
 
             code, out, _ = run(
                 "program-verify", "/tmp/report.json",
@@ -487,6 +488,7 @@ class TestCli(unittest.TestCase):
             )
             self.assertEqual(code, 0)
             self.assertIn("margin gate: waived", out)
+            self.assertIn("verification: FAIL (margin waived)", out)
 
             code, out, _ = run(
                 "program-verify", "/tmp/report.json",

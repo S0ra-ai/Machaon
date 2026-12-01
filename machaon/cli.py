@@ -1431,6 +1431,19 @@ def _cmd_program_verify(args) -> int:
                 print("match      : %s" % (
                     "yes" if model_check.get("matches_report") else "no"
                 ))
+            overall = model_check.get("overall_passed")
+            if overall is None:
+                overall = (
+                    bool(model_check.get("passed"))
+                    and model_check.get("margin_ok") is not False
+                )
+            waived = (
+                args.no_margin_gate and model_check.get("margin_ok") is False
+            )
+            print("verification: %s%s" % (
+                "PASS" if overall else "FAIL",
+                " (margin waived)" if waived else "",
+            ))
     if model_check is not None and not model_check.get("passed"):
         return 1
     if margin_failed:
