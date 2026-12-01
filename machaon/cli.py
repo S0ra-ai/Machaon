@@ -337,6 +337,8 @@ def _print_teach(result: dict, intent: dict, artifacts: dict,
         intent.get("confidence", "high"), intent.get("source", "arguments"),
     ))
     print("model      : %s (%d layers)" % (result["model"], result["n_layers"]))
+    if result.get("device"):
+        print("device     : %s" % result["device"])
     if result["best_layer"] is not None:
         print("layer      : %d (tried %s)" % (
             result["best_layer"],
@@ -705,6 +707,9 @@ def _cmd_teach(args) -> int:
         return _error(str(exc))
 
     payload = result.to_dict()
+    runtime = getattr(session, "runtime", None)
+    if runtime is not None and getattr(runtime, "device", None) is not None:
+        payload["device"] = str(runtime.device)
     payload["intent"] = intent_payload
     artifacts: dict = {}
     if result.status == "applied":

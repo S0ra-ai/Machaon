@@ -131,7 +131,8 @@ python -m machaon.cli teach --model ./models/Qwen2.5-0.5B \
 ```
 
 기본 출력은 `<checkpoint>-machaon`이라는 형제 디렉터리이며 원본
-체크포인트는 변경되지 않습니다. 주요 옵션:
+체크포인트는 변경되지 않습니다. 사람이 읽는 출력은 실제 계산 장치
+(`device     : mps:0`)를 표시해 CPU/GPU 사용 여부를 숨기지 않습니다. 주요 옵션:
 
 | 플래그 | 의미 |
 |---|---|

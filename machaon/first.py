@@ -156,6 +156,9 @@ def first_edit(
             max_layers=max_layers,
         )
         payload = result.to_dict()
+        runtime = getattr(session, "runtime", None)
+        if runtime is not None and getattr(runtime, "device", None) is not None:
+            payload["device"] = str(runtime.device)
         final = None
         if result.status == "applied" and not no_save and out is not None:
             saved = save_fn(session, out)

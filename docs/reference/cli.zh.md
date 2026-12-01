@@ -125,7 +125,8 @@ python -m machaon.cli teach --model ./models/Qwen2.5-0.5B \
   --say "埃菲尔铁塔位于 -> 罗马"
 ```
 
-默认输出是同级目录 `<checkpoint>-machaon`，源检查点不会被修改。常用参数：
+默认输出是同级目录 `<checkpoint>-machaon`，源检查点不会被修改。人类可读输出会
+报告实际计算设备（`device     : mps:0`），不会隐藏用了 CPU 还是 GPU。常用参数：
 
 | 参数 | 含义 |
 |---|---|

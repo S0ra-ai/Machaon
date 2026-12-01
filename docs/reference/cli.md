@@ -140,7 +140,9 @@ python -m machaon.cli teach --model ./models/Qwen2.5-0.5B \
 ```
 
 The default output is a sibling directory named `<checkpoint>-machaon`. The
-source checkpoint is never modified. Common controls:
+source checkpoint is never modified. The human output reports the resolved
+compute device (`device     : mps:0`), so a run never hides whether it used CPU
+or GPU. Common controls:
 
 | flag | meaning |
 |---|---|
