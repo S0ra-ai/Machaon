@@ -54,6 +54,7 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 ```
 
 默认 `--dtype auto` 读取保存时的 dtype；`--quantize` 需要 `--dtype auto`。
+人类可读输出在可用时会附带目标 logit 的 `margin`。
 JSON 输出包含 `passed`、`accuracy`、`answer_text` 和原始 metrics，人类可读
 输出为 `PASS` 或 `FAIL`。`--facts` 只加载一次检查点并逐条复验；任一事实失败时
 退出码为 1。
@@ -147,7 +148,8 @@ python -m machaon.cli teach --model ./models/Qwen2.5-0.5B \
 退出码：`0` 已应用 / 无需修改 / 试运行，`1` 被拒绝并已回滚或保存后的字节未通过复验，`2` 输入错误或模型错误。
 
 保存后，`teach` 会重新加载写出的检查点并再次检查这条事实。`verified:` 行报告
-`PASS`/`FAIL`；复验失败会把状态设为 `verification_failed` 并以 1 退出。这能抓住
+`PASS`/`FAIL`，`verified margin` 报告保存事实中最小的目标 logit 余量；复验失败会把
+状态设为 `verification_failed` 并以 1 退出。这能抓住
 编辑余量无法承受检查点存储 dtype 的情况，例如用 float32 求解、写入 bfloat16 检查点。
 
 `--out`、`--evidence-out`、`--edit-out` 的目标已存在时会拒绝运行，避免覆盖上一次的产物。

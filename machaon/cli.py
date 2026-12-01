@@ -386,6 +386,13 @@ def _print_teach(result: dict, intent: dict, artifacts: dict,
         ))
         if verification.get("error"):
             print("verify err : %s" % verification["error"])
+        margins = [
+            item.get("metrics", {}).get("min_margin")
+            for item in facts
+        ]
+        margins = [float(value) for value in margins if value is not None]
+        if margins:
+            print("verified margin: %.3f (min over saved facts)" % min(margins))
     if artifacts.get("edit"):
         print("openwsp    : %s" % artifacts["edit"])
     if artifacts.get("evidence"):
@@ -591,6 +598,13 @@ def _cmd_first(args) -> int:
             ))
             if result.verification.get("error"):
                 print("verify err : %s" % result.verification["error"])
+            margins = [
+                item.get("metrics", {}).get("min_margin")
+                for item in facts
+            ]
+            margins = [float(value) for value in margins if value is not None]
+            if margins:
+                print("verified margin: %.3f (min over saved facts)" % min(margins))
         if program_target is not None:
             print("program    : %s" % program_target)
     return 0 if result.accepted else 1
@@ -1093,6 +1107,9 @@ def _cmd_check(args) -> int:
         print("prompt   : %s" % payload["prompt"])
         print("answer   : %s" % payload["answer_text"])
         print("accuracy : %.3f" % payload["accuracy"])
+        margin = (payload.get("metrics") or {}).get("min_margin")
+        if margin is not None:
+            print("margin   : %.3f" % float(margin))
     return 0 if passed else 1
 
 

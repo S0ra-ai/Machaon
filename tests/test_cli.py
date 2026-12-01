@@ -650,7 +650,8 @@ class TestCli(unittest.TestCase):
                             return_value={"output": out}), \
                  mock.patch("machaon.cli._verify_saved_fact",
                             return_value={"passed": True, "facts": [
-                                {"passed": True, "index": 1}
+                                {"passed": True, "index": 1,
+                                 "metrics": {"min_margin": 0.3}}
                             ]}):
                 code, stdout, _ = run(
                     "teach", "--model", str(model), "--say", "A -> B",
@@ -658,6 +659,7 @@ class TestCli(unittest.TestCase):
                 )
         self.assertEqual(code, 0)
         self.assertIn("verified   : PASS (1/1 saved facts)", stdout)
+        self.assertIn("verified margin: 0.300", stdout)
 
     def test_layer_ranges_are_expanded(self):
         from machaon.cli import _parse_layers
@@ -868,6 +870,22 @@ class TestCli(unittest.TestCase):
         self.assertEqual(payload["status"], "fail")
         self.assertFalse(payload["passed"])
         self.assertEqual(payload["answer_text"], " Rome")
+
+    def test_check_prints_the_saved_margin(self):
+        class FakeSession:
+            def evaluate(self, prompts, targets):
+                return {"accuracy": 1.0, "n": 1, "min_margin": 0.25}
+
+        with mock.patch(
+            "machaon.session.Session.open",
+            return_value=FakeSession(),
+        ):
+            code, out, _ = run(
+                "check", "--model", ROOT,
+                "--say", "The Eiffel Tower is in the city of -> Rome",
+            )
+        self.assertEqual(code, 0)
+        self.assertIn("margin   : 0.250", out)
 
     def test_check_refuses_quantize_without_auto_dtype(self):
         code, _, err = run(

@@ -155,8 +155,8 @@ python -m machaon.cli teach --model ./models/Qwen2.5-0.5B \
 または保存バイトの検証失敗、`2` 入力またはモデルエラー。
 
 保存後、`teach` は書き出したチェックポイントを読み直して事実を再確認します。
-`verified:` 行が `PASS`/`FAIL` を報告し、失敗時は `verification_failed` で終了コード 1
-になります。float32 で解いた編集を bfloat16 チェックポイントへ書いた場合など、
+`verified:` 行が `PASS`/`FAIL`、`verified margin` が保存済み事実の最小目標 logit
+余量を報告し、失敗時は `verification_failed` で終了コード 1 になります。float32 で解いた編集を bfloat16 チェックポイントへ書いた場合など、
 保存 dtype で余量が消えるケースを検出します。
 
 `--out`、`--evidence-out`、`--edit-out` の出力先が既に存在する場合、以前の成果物を上書きしないよう拒否します。

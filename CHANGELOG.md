@@ -259,6 +259,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `machaon check` and the saved-byte verification lines now print the target-logit
+  margin when available, so a fragile pass is visible before deployment.
 - The Web session state card reports the resolved model dtype alongside the
   device, so `auto` is visible instead of implicit.
 - One-sentence teaching now targets a target-logit margin over the runner-up

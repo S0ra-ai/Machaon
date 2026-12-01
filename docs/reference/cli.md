@@ -56,7 +56,8 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 
 The default `--dtype auto` reads the stored checkpoint dtype. `--quantize`
 requires `--dtype auto`. The JSON output includes `passed`, `accuracy`,
-`answer_text` and the raw metrics; the human form prints `PASS` or `FAIL`.
+`answer_text` and the raw metrics; the human form prints `PASS` or `FAIL` and
+the target-logit `margin` when it is available.
 `--facts` loads the list once and checks every entry, exiting 1 if any fact
 fails.
 
@@ -160,8 +161,9 @@ Exit codes: `0` applied / already true / dry run, `1` rejected and rolled back
 or the saved bytes failed verification, `2` malformed input or model error.
 
 After saving, `teach` reloads the written checkpoint and checks the fact again.
-The `verified:` line reports `PASS`/`FAIL`; a failed reload sets the status to
-`verification_failed` and exits 1. This catches edits whose margin does not
+The `verified:` line reports `PASS`/`FAIL` and `verified margin` reports the
+smallest target-logit margin among the saved facts; a failed reload sets the
+status to `verification_failed` and exits 1. This catches edits whose margin does not
 survive the checkpoint's storage dtype (for example, a float32 solve written to
 a bfloat16 checkpoint).
 
