@@ -65,7 +65,7 @@ JSON 输出包含 `passed`、`accuracy`、`answer_text` 和原始 metrics，人�
 输出 `min_margin`、`observed_min_margin`、`margin_passed` 和 `overall_passed`。
 答案复现但余量门槛失败时，`status` 会变成 `margin_failed`。
 事实列表中的每一行也带同样的状态。
-人类可读输出还会打印实际 `device` 和 `dtype`；同一份保存字节在 CPU 和 MPS 上的余量可能略有不同。
+人类可读输出还会打印实际 `device`、`dtype` 和 `quantize`；同一份保存字节在 CPU 和 MPS 上的余量可能略有不同。
 
 ## `fetch`
 
@@ -259,7 +259,7 @@ cat program-report.json | machaon program-verify -
 `--dtype float32` 可以覆盖记录的 dtype。模型检查还会报告保存字节的最小余量以及是否满足程序的 `min_margin` 策略；
 实时余量低于策略时命令失败，`--no-margin-gate` 只报告而不失败。不加载模型时，
 如果运行记录中带有余量，也会打印 `recorded margin`。
-模型检查还会打印实际 `device` 和 `dtype`。
+模型检查还会打印实际 `device`、`dtype` 和 `quantize`。
 人类可读输出最后给出一条 `verification` 结论；豁免门槛时显示
 `verification: FAIL (margin waived)`。报告自带的状态和接受结论会标注 `(recorded)`。
 

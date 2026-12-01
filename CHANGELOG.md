@@ -15,6 +15,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   argument) overrides the dtype recorded in a report.
 - Saved checks and program verification also report the resolved dtype, and
   the Web check/teach/program cards show device and dtype together.
+- The same surfaces also report the resolved `quantize` value when the session
+  uses int4 or int8 loading.
 - The Web report verifier can carry the current session device when
   **use selected checkpoint** is enabled.
 - RESULTS R10 records the same Qwen2.5-0.5B edit on Apple M5 CPU and MPS:

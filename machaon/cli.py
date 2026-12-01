@@ -1127,6 +1127,8 @@ def _cmd_check(args) -> int:
             print("device   : %s" % payload["device"])
         if payload.get("dtype"):
             print("dtype    : %s" % payload["dtype"])
+        if payload.get("quantize"):
+            print("quantize : %s" % payload["quantize"])
         for item in payload["facts"]:
             value = (item.get("metrics") or {}).get("min_margin")
             row_ok = item["passed"] and (
@@ -1153,6 +1155,8 @@ def _cmd_check(args) -> int:
             print("device   : %s" % payload["device"])
         if payload.get("dtype"):
             print("dtype    : %s" % payload["dtype"])
+        if payload.get("quantize"):
+            print("quantize : %s" % payload["quantize"])
         print("prompt   : %s" % payload["prompt"])
         print("answer   : %s" % payload["answer_text"])
         print("accuracy : %.3f" % payload["accuracy"])
@@ -1311,6 +1315,8 @@ def _cmd_program(args) -> int:
         print("device     : %s" % result.verification["device"])
     if result.verification and result.verification.get("dtype"):
         print("dtype      : %s" % result.verification["dtype"])
+    if result.verification and result.verification.get("quantize"):
+        print("quantize   : %s" % result.verification["quantize"])
     print("output     : %s" % (run.get("out_dir") or program.output))
     if run.get("final"):
         print("final      : %s" % run["final"])
@@ -1461,6 +1467,8 @@ def _cmd_program_verify(args) -> int:
                 print("device     : %s" % model_check["device"])
             if model_check.get("dtype"):
                 print("dtype      : %s" % model_check["dtype"])
+            if model_check.get("quantize"):
+                print("quantize   : %s" % model_check["quantize"])
             if model_check.get("min_margin") is not None:
                 low = model_check.get("margin_ok") is False
                 print("margin     : %.3f%s" % (

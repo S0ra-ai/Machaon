@@ -396,6 +396,8 @@ class WebService:
         state_payload = self.state()
         if state_payload.get("dtype"):
             result_payload["dtype"] = state_payload["dtype"]
+        if state_payload.get("quantize"):
+            result_payload["quantize"] = state_payload["quantize"]
         payload = {
             "intent": intent_payload,
             "result": result_payload,
@@ -538,7 +540,12 @@ class WebService:
         else:
             pairs = [(prompt, answer)]
 
-        from ..check import apply_margin_gate, evaluate_fact, session_dtype
+        from ..check import (
+            apply_margin_gate,
+            evaluate_fact,
+            session_dtype,
+            session_quantize,
+        )
 
         current = self.state() if self.session is not None else {"ready": False}
         owned = False
@@ -572,6 +579,7 @@ class WebService:
             runtime = getattr(session, "runtime", None)
             device_name = getattr(runtime, "device", None)
             dtype_name = session_dtype(session)
+            quantize_name = session_quantize(session)
             if facts is not None:
                 results = []
                 for index, (item_prompt, item_answer) in enumerate(pairs, 1):
@@ -588,12 +596,16 @@ class WebService:
                     payload["dtype"] = dtype_name
                 if device_name is not None:
                     payload["device"] = str(device_name)
+                if quantize_name is not None:
+                    payload["quantize"] = quantize_name
                 return apply_margin_gate(payload, min_margin)
             result = evaluate_fact(session, pairs[0][0], pairs[0][1])
             if dtype_name is not None:
                 result["dtype"] = dtype_name
             if device_name is not None:
                 result["device"] = str(device_name)
+            if quantize_name is not None:
+                result["quantize"] = quantize_name
         finally:
             if owned:
                 session = None

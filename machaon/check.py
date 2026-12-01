@@ -9,7 +9,7 @@ from .intent import parse_intent
 
 __all__ = [
     "apply_margin_gate", "evaluate_fact", "check_checkpoint", "check_facts",
-    "min_checked_margin", "session_dtype",
+    "min_checked_margin", "session_dtype", "session_quantize",
 ]
 
 
@@ -83,16 +83,25 @@ def min_checked_margin(payload: Dict[str, Any]) -> Optional[float]:
     return min(values) if values else None
 
 
-def session_dtype(session: Any) -> Optional[str]:
-    """The resolved runtime dtype when the session can report it."""
+def _session_state_field(session: Any, name: str) -> Optional[str]:
     state = getattr(session, "state", None)
     if not callable(state):
         return None
     try:
-        dtype = getattr(state(), "dtype", None)
+        value = getattr(state(), name, None)
     except Exception:
         return None
-    return dtype if isinstance(dtype, str) and dtype else None
+    return value if isinstance(value, str) and value else None
+
+
+def session_dtype(session: Any) -> Optional[str]:
+    """The resolved runtime dtype when the session can report it."""
+    return _session_state_field(session, "dtype")
+
+
+def session_quantize(session: Any) -> Optional[str]:
+    """The resolved quantization when the session can report it."""
+    return _session_state_field(session, "quantize")
 
 
 def evaluate_fact(session: Any, prompt: str, answer: str) -> Dict[str, Any]:
@@ -164,6 +173,7 @@ def check_checkpoint(
         runtime = getattr(session, "runtime", None)
         device_name = getattr(runtime, "device", None)
         dtype_name = session_dtype(session)
+        quantize_name = session_quantize(session)
     finally:
         session = None
         gc.collect()
@@ -172,6 +182,8 @@ def check_checkpoint(
         result["device"] = str(device_name)
     if dtype_name is not None:
         result["dtype"] = dtype_name
+    if quantize_name is not None:
+        result["quantize"] = quantize_name
     return apply_margin_gate(result, min_margin)
 
 
@@ -223,10 +235,12 @@ def check_facts(
     results = []
     device_name = None
     dtype_name = None
+    quantize_name = None
     try:
         runtime = getattr(session, "runtime", None)
         device_name = getattr(runtime, "device", None)
         dtype_name = session_dtype(session)
+        quantize_name = session_quantize(session)
         for index, (prompt, answer) in enumerate(normalized, 1):
             result = evaluate_fact(session, prompt, answer)
             result["index"] = index
@@ -244,4 +258,6 @@ def check_facts(
         payload["device"] = str(device_name)
     if dtype_name is not None:
         payload["dtype"] = dtype_name
+    if quantize_name is not None:
+        payload["quantize"] = quantize_name
     return apply_margin_gate(payload, min_margin)

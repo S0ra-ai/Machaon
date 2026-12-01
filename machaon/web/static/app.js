@@ -595,7 +595,8 @@
       card.innerHTML += '<p class="mono tiny">' +
         escapeHtml(result.model || "") +
         (result.device ? " · " + escapeHtml(result.device) : "") +
-        (result.dtype ? " · " + escapeHtml(result.dtype) : "") + "</p>";
+        (result.dtype ? " · " + escapeHtml(result.dtype) : "") +
+        (result.quantize ? " · " + escapeHtml(result.quantize) : "") + "</p>";
       return;
     }
     card.innerHTML =
@@ -623,7 +624,8 @@
       "</div>" +
       '<p class="mono tiny">' + escapeHtml(result.model || "") +
       (result.device ? " · " + escapeHtml(result.device) : "") +
-      (result.dtype ? " · " + escapeHtml(result.dtype) : "") + "</p>";
+      (result.dtype ? " · " + escapeHtml(result.dtype) : "") +
+      (result.quantize ? " · " + escapeHtml(result.quantize) : "") + "</p>";
   }
 
   function renderProgram(payload) {
@@ -751,9 +753,11 @@
       '<div class="teach-grid">' +
       "<span>" + escapeHtml(t("program.model")) + "<br><strong>" +
       escapeHtml(program.model || "—") + "</strong>" +
-      (verification && (verification.device || verification.dtype)
+      (verification && (verification.device || verification.dtype ||
+        verification.quantize)
         ? '<br><small class="mono tiny">' +
-          escapeHtml([verification.device, verification.dtype]
+          escapeHtml([verification.device, verification.dtype,
+            verification.quantize]
             .filter(Boolean).join(" · ")) + "</small>"
         : "") + "</span>" +
       "<span>" + escapeHtml(t("program.output")) + "<br><strong>" +
@@ -796,8 +800,9 @@
       ? t(model.passed ? "program.modelVerified" : "program.modelVerifyFailed", {
         passed: (model.facts || []).filter((item) => item.passed).length,
         total: (model.facts || []).length,
-      }) + ([model.device, model.dtype].filter(Boolean).length
-        ? " · " + [model.device, model.dtype].filter(Boolean).join(" · ")
+      }) + ([model.device, model.dtype, model.quantize].filter(Boolean).length
+        ? " · " + [model.device, model.dtype, model.quantize]
+          .filter(Boolean).join(" · ")
         : "")
       : t("program.modelVerifyNotRun");
     const matchLine = (model && model.reported_passed !== null
@@ -1410,7 +1415,8 @@
       warnings +
       '<p class="mono tiny">' + escapeHtml(result.model || "") +
       (result.device ? " · " + escapeHtml(result.device) : "") +
-      (result.dtype ? " · " + escapeHtml(result.dtype) : "") + "</p>";
+      (result.dtype ? " · " + escapeHtml(result.dtype) : "") +
+      (result.quantize ? " · " + escapeHtml(result.quantize) : "") + "</p>";
   }
 
   function renderGate(gate) {
