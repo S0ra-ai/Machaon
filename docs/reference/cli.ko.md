@@ -69,7 +69,7 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 적용되면 JSON에 `min_margin`, `observed_min_margin`, `margin_passed`,
 `overall_passed`도 포함됩니다. 답이 재현되어도 여유 게이트가 실패하면 `status`가
 `margin_failed`가 됩니다. 사실 목록의 각 행도 같은 상태를 가집니다.
-사람이 읽는 출력은 실제 `device`도 표시합니다. 같은 저장 바이트라도 CPU와
+사람이 읽는 출력은 실제 `device`와 `dtype`도 표시합니다. 같은 저장 바이트라도 CPU와
 MPS에서 여유가 조금 다를 수 있습니다.
 
 ## `fetch`
@@ -275,7 +275,7 @@ dtype을 덮어씁니다. 모델 검사는 저장 바이트의 최소 여유와 
 충족 여부도 표시합니다. 실측 여유가 정책보다 낮으면 명령이 실패하며,
 `--no-margin-gate`를 주면 실패시키지 않고 보고만 합니다. 모델을 로드하지
 않아도 실행 시 기록된 여유가 있으면 `recorded margin`으로 표시합니다.
-모델 검사는 실제 `device`도 표시합니다.
+모델 검사는 실제 `device`와 `dtype`도 표시합니다.
 사람이 읽는 출력은 마지막에 `verification` 판정을 한 줄로 표시합니다. 게이트를
 면제하면 `verification: FAIL (margin waived)`가 됩니다. 보고서 자체의 status와
 accepted는 `(recorded)`로 표시됩니다.

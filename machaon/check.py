@@ -9,7 +9,7 @@ from .intent import parse_intent
 
 __all__ = [
     "apply_margin_gate", "evaluate_fact", "check_checkpoint", "check_facts",
-    "min_checked_margin",
+    "min_checked_margin", "session_dtype",
 ]
 
 
@@ -83,6 +83,18 @@ def min_checked_margin(payload: Dict[str, Any]) -> Optional[float]:
     return min(values) if values else None
 
 
+def session_dtype(session: Any) -> Optional[str]:
+    """The resolved runtime dtype when the session can report it."""
+    state = getattr(session, "state", None)
+    if not callable(state):
+        return None
+    try:
+        dtype = getattr(state(), "dtype", None)
+    except Exception:
+        return None
+    return dtype if isinstance(dtype, str) and dtype else None
+
+
 def evaluate_fact(session: Any, prompt: str, answer: str) -> Dict[str, Any]:
     """Evaluate both continuation-space variants on an already loaded session."""
     candidates: Sequence[str] = [answer]
@@ -151,12 +163,15 @@ def check_checkpoint(
         result = evaluate_fact(session, prompt, answer)
         runtime = getattr(session, "runtime", None)
         device_name = getattr(runtime, "device", None)
+        dtype_name = session_dtype(session)
     finally:
         session = None
         gc.collect()
     result["model"] = model_path
     if device_name is not None:
         result["device"] = str(device_name)
+    if dtype_name is not None:
+        result["dtype"] = dtype_name
     return apply_margin_gate(result, min_margin)
 
 
@@ -207,9 +222,11 @@ def check_facts(
     session = factory(model_path)
     results = []
     device_name = None
+    dtype_name = None
     try:
         runtime = getattr(session, "runtime", None)
         device_name = getattr(runtime, "device", None)
+        dtype_name = session_dtype(session)
         for index, (prompt, answer) in enumerate(normalized, 1):
             result = evaluate_fact(session, prompt, answer)
             result["index"] = index
@@ -225,4 +242,6 @@ def check_facts(
     }
     if device_name is not None:
         payload["device"] = str(device_name)
+    if dtype_name is not None:
+        payload["dtype"] = dtype_name
     return apply_margin_gate(payload, min_margin)

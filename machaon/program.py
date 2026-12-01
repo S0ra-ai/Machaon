@@ -1091,6 +1091,7 @@ def verify_program_report(
             "performed": True,
             "checkpoint": target,
             "device": checked.get("device"),
+            "dtype": checked.get("dtype"),
             "passed": live,
             "reported_passed": reported_passed,
             "matches_report": (

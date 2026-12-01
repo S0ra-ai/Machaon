@@ -65,6 +65,7 @@ def fake_check(passed=True, margin=0.25):
             "passed": passed,
             "model": model,
             "device": kwargs.get("device") or "cpu",
+            "dtype": "float32",
             "facts": [
                 {
                     "index": index,
@@ -652,6 +653,7 @@ class TestProgramReportVerification(unittest.TestCase):
         result = verify_program_report(path, check_model=True, check_fn=check)
         self.assertTrue(result["model_check"]["performed"])
         self.assertEqual(result["model_check"]["device"], "cpu")
+        self.assertEqual(result["model_check"]["dtype"], "float32")
         self.assertTrue(result["model_check"]["passed"])
         self.assertTrue(result["model_check"]["matches_report"])
         self.assertEqual(result["model_check"]["min_margin"], 0.25)

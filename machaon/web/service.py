@@ -393,10 +393,13 @@ class WebService:
         runtime = getattr(session, "runtime", None)
         if runtime is not None and getattr(runtime, "device", None) is not None:
             result_payload["device"] = str(runtime.device)
+        state_payload = self.state()
+        if state_payload.get("dtype"):
+            result_payload["dtype"] = state_payload["dtype"]
         payload = {
             "intent": intent_payload,
             "result": result_payload,
-            "state": self.state(),
+            "state": state_payload,
         }
         if result.status == "applied" and out_dir:
             try:
@@ -535,7 +538,7 @@ class WebService:
         else:
             pairs = [(prompt, answer)]
 
-        from ..check import apply_margin_gate, evaluate_fact
+        from ..check import apply_margin_gate, evaluate_fact, session_dtype
 
         current = self.state() if self.session is not None else {"ready": False}
         owned = False
@@ -566,6 +569,7 @@ class WebService:
                 )
                 owned = True
 
+            dtype_name = session_dtype(session)
             if facts is not None:
                 results = []
                 for index, (item_prompt, item_answer) in enumerate(pairs, 1):
@@ -573,12 +577,17 @@ class WebService:
                     item["index"] = index
                     item["model"] = resolved
                     results.append(item)
-                return apply_margin_gate({
+                payload = {
                     "passed": all(item["passed"] for item in results),
                     "model": resolved,
                     "facts": results,
-                }, min_margin)
+                }
+                if dtype_name is not None:
+                    payload["dtype"] = dtype_name
+                return apply_margin_gate(payload, min_margin)
             result = evaluate_fact(session, pairs[0][0], pairs[0][1])
+            if dtype_name is not None:
+                result["dtype"] = dtype_name
         finally:
             if owned:
                 session = None

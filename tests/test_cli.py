@@ -1067,6 +1067,9 @@ class TestCli(unittest.TestCase):
             class runtime:
                 device = "mps:0"
 
+            class state:
+                dtype = "bfloat16"
+
             def evaluate(self, prompts, targets):
                 return {"accuracy": 1.0, "n": 1, "min_margin": 0.25}
 
@@ -1081,6 +1084,7 @@ class TestCli(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("margin   : 0.250", out)
         self.assertIn("device   : mps:0", out)
+        self.assertIn("dtype    : bfloat16", out)
 
     def test_check_can_require_a_minimum_margin(self):
         class FakeSession:

@@ -594,7 +594,8 @@
         '<div class="teach-steps">' + rows + "</div>";
       card.innerHTML += '<p class="mono tiny">' +
         escapeHtml(result.model || "") +
-        (result.device ? " · " + escapeHtml(result.device) : "") + "</p>";
+        (result.device ? " · " + escapeHtml(result.device) : "") +
+        (result.dtype ? " · " + escapeHtml(result.dtype) : "") + "</p>";
       return;
     }
     card.innerHTML =
@@ -621,7 +622,8 @@
         : "") +
       "</div>" +
       '<p class="mono tiny">' + escapeHtml(result.model || "") +
-      (result.device ? " · " + escapeHtml(result.device) : "") + "</p>";
+      (result.device ? " · " + escapeHtml(result.device) : "") +
+      (result.dtype ? " · " + escapeHtml(result.dtype) : "") + "</p>";
   }
 
   function renderProgram(payload) {
@@ -749,9 +751,10 @@
       '<div class="teach-grid">' +
       "<span>" + escapeHtml(t("program.model")) + "<br><strong>" +
       escapeHtml(program.model || "—") + "</strong>" +
-      (verification && verification.device
+      (verification && (verification.device || verification.dtype)
         ? '<br><small class="mono tiny">' +
-          escapeHtml(verification.device) + "</small>"
+          escapeHtml([verification.device, verification.dtype]
+            .filter(Boolean).join(" · ")) + "</small>"
         : "") + "</span>" +
       "<span>" + escapeHtml(t("program.output")) + "<br><strong>" +
       escapeHtml(program.output || "—") + "</strong></span>" +
@@ -793,7 +796,9 @@
       ? t(model.passed ? "program.modelVerified" : "program.modelVerifyFailed", {
         passed: (model.facts || []).filter((item) => item.passed).length,
         total: (model.facts || []).length,
-      }) + (model.device ? " · " + model.device : "")
+      }) + ([model.device, model.dtype].filter(Boolean).length
+        ? " · " + [model.device, model.dtype].filter(Boolean).join(" · ")
+        : "")
       : t("program.modelVerifyNotRun");
     const matchLine = (model && model.reported_passed !== null
       && model.reported_passed !== undefined)
@@ -1404,7 +1409,8 @@
       (checks ? '<div class="check-list">' + checks + "</div>" : "") +
       warnings +
       '<p class="mono tiny">' + escapeHtml(result.model || "") +
-      (result.device ? " · " + escapeHtml(result.device) : "") + "</p>";
+      (result.device ? " · " + escapeHtml(result.device) : "") +
+      (result.dtype ? " · " + escapeHtml(result.dtype) : "") + "</p>";
   }
 
   function renderGate(gate) {

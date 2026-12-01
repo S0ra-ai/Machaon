@@ -471,6 +471,7 @@ class TestWebApp(unittest.TestCase):
         job = _wait_for_job(self.client, response.json()["job"], self.headers)
         self.assertEqual(job["status"], "done")
         self.assertTrue(job["result"]["passed"])
+        self.assertEqual(job["result"]["dtype"], "float32")
         self.assertEqual(job["result"]["accuracy"], 1.0)
         self.assertEqual(job["result"]["answer_text"], " Paris")
         # The toy session reports no margin, so the default policy fails closed.
@@ -952,6 +953,7 @@ class TestWebApp(unittest.TestCase):
         result = job["result"]
         self.assertEqual(result["result"]["status"], "applied")
         self.assertEqual(result["result"]["device"], "cpu")
+        self.assertEqual(result["result"]["dtype"], "float32")
         self.assertEqual(result["intent"]["prompt"], "The capital is")
         self.assertTrue(result["state"]["edited"])
 

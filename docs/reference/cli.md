@@ -70,7 +70,7 @@ accuracy alone. The JSON adds `min_margin`, `observed_min_margin`,
 `margin_passed` and `overall_passed` when a policy applies.
 `status` becomes `margin_failed` when the answer reproduced but the margin
 gate failed; each fact in a list carries the same per-row status.
-The human output also prints the resolved `device`; the same saved bytes can
+The human output also prints the resolved `device` and `dtype`; the same saved bytes can
 report a slightly different margin on CPU and MPS.
 
 ## `fetch`
@@ -298,7 +298,7 @@ the smallest saved-byte margin and whether it meets the program's `min_margin`
 policy; a live margin below that policy fails the command, and
 `--no-margin-gate` reports it without failing. Without a model load, the
 report's recorded margin is printed when the run captured one.
-The model check also prints the resolved `device`.
+The model check also prints the resolved `device` and `dtype`.
 The human output ends with a single `verification` verdict; with the gate
 waived it reads `verification: FAIL (margin waived)`. The report's own status
 and accepted verdict are labeled `(recorded)`.
