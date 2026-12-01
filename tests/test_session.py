@@ -124,6 +124,43 @@ class TestSession(unittest.TestCase):
         self.assertEqual(metrics["accuracy"], 1.0)
         self.assertGreaterEqual(metrics["min_margin"], 0.05 - 1e-6)
 
+    def test_auto_dtype_uses_the_checkpoint_declaration(self):
+        import machaon.runtime.hf as hf
+        import machaon.session as session_module
+
+        captured = {}
+
+        class FakeModel:
+            def eval(self):
+                return self
+
+        class FakeRuntime:
+            def __init__(self, model, tokenizer):
+                self.model = model
+                self.tokenizer = tokenizer
+
+        def loader(_path, **kwargs):
+            captured.update(kwargs)
+            return FakeModel()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            model = Path(tmp) / "model"
+            model.mkdir()
+            (model / "config.json").write_text("{}")
+            (model / "model.safetensors").write_text("")
+            (model / "tokenizer.json").write_text("{}")
+            with mock.patch.object(
+                hf, "declared_dtype", return_value=torch.bfloat16
+            ), mock.patch.object(
+                hf, "load_pretrained", loader
+            ), mock.patch(
+                "transformers.AutoTokenizer.from_pretrained",
+                return_value=object(),
+            ), mock.patch.object(session_module, "HFModel", FakeRuntime):
+                session_module.Session.open(str(model), dtype="auto")
+
+        self.assertIs(captured["dtype"], torch.bfloat16)
+
     def test_wsp_evidence_restores_the_candidate_state(self):
         self.session.baseline(["a", "b"])
         self.session.propose(
