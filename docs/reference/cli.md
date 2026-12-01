@@ -299,7 +299,8 @@ policy; a live margin below that policy fails the command, and
 report's recorded margin is printed when the run captured one.
 The model check also prints the resolved `device`.
 The human output ends with a single `verification` verdict; with the gate
-waived it reads `verification: FAIL (margin waived)`.
+waived it reads `verification: FAIL (margin waived)`. The report's own status
+and accepted verdict are labeled `(recorded)`.
 
 `--json` prints the complete verification result. Exit code `0` means the
 report is intact, any requested model check passed, and the live margin met the

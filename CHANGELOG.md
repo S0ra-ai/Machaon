@@ -275,6 +275,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `program-verify` labels the report's own `status` and `accepted` verdict as
+  `(recorded)`, separating them from the live `verification` line.
 - `machaon teach` and `machaon first` print the resolved compute device, so a
   run never hides whether it used CPU or GPU.
 - `machaon check` also prints the resolved device; the docs note that the same

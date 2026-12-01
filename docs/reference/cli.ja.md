@@ -282,7 +282,8 @@ cat program-report.json | machaon program-verify -
 余量があれば `recorded margin` として表示します。
 モデル検査は実際の `device` も表示します。
 通常出力の最後に `verification` の判定を 1 行で出します。ゲートを免除した場合は
-`verification: FAIL (margin waived)` になります。
+`verification: FAIL (margin waived)` になります。レポート自身の status と accepted は
+`(recorded)` と表示されます。
 
 `--json` は完全な検証結果を出力します。終了コード `0` はレポートが完全で、要求された
 モデル検査も通過し、実測の余量がプログラムのポリシーを満たしたこと、`1` は要求された

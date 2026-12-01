@@ -261,7 +261,7 @@ cat program-report.json | machaon program-verify -
 如果运行记录中带有余量，也会打印 `recorded margin`。
 模型检查还会打印实际 `device`。
 人类可读输出最后给出一条 `verification` 结论；豁免门槛时显示
-`verification: FAIL (margin waived)`。
+`verification: FAIL (margin waived)`。报告自带的状态和接受结论会标注 `(recorded)`。
 
 `--json` 输出完整验证结果。退出码 `0` 表示报告完整、请求的模型检查通过，且实时余量满足
 程序策略；`1` 表示请求的保存字节检查失败或余量低于策略；`2` 表示报告格式错误或地址不匹配。

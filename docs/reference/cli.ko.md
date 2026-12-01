@@ -276,7 +276,8 @@ cat program-report.json | machaon program-verify -
 않아도 실행 시 기록된 여유가 있으면 `recorded margin`으로 표시합니다.
 모델 검사는 실제 `device`도 표시합니다.
 사람이 읽는 출력은 마지막에 `verification` 판정을 한 줄로 표시합니다. 게이트를
-면제하면 `verification: FAIL (margin waived)`가 됩니다.
+면제하면 `verification: FAIL (margin waived)`가 됩니다. 보고서 자체의 status와
+accepted는 `(recorded)`로 표시됩니다.
 
 `--json`은 전체 검증 결과를 출력합니다. 종료 코드 `0`은 보고서가 온전하고 요청한 모델
 검사가 통과했으며 실측 여유가 프로그램 정책을 충족했음, `1`은 요청한 저장 바이트 검사

@@ -1428,8 +1428,12 @@ def _cmd_program_verify(args) -> int:
         if result.get("program_name"):
             print("name       : %s" % result["program_name"])
         print("program    : %s" % result["program_sha256"])
-        print("status     : %s" % str(result.get("status", "unknown")).upper())
-        print("accepted   : %s" % ("yes" if result.get("accepted") else "no"))
+        print("status     : %s (recorded)" % str(
+            result.get("status", "unknown")
+        ).upper())
+        print("accepted   : %s (recorded)" % (
+            "yes" if result.get("accepted") else "no"
+        ))
         print("facts      : %d" % result.get("facts", 0))
         print("integrity  : VALID")
         if result.get("program_hash_matches") is not None:

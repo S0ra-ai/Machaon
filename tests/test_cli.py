@@ -420,6 +420,8 @@ class TestCli(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertIn("integrity  : VALID", out)
             self.assertIn("NO_EDITS", out)
+            self.assertIn("status     : NO_EDITS (recorded)", out)
+            self.assertIn("accepted   : yes (recorded)", out)
 
             code, out, _ = run("program-verify", report_path, "--json")
             self.assertEqual(code, 0)
