@@ -241,6 +241,8 @@ cat program-report.json | machaon program-verify -
 `--program PATH` 还要求程序文件的 SHA-256 等于报告记录的程序地址。`--check-model`
 会重新加载报告指向的检查点，重跑全部声明事实，并比较实时结论与报告结论。检查点被移动时，
 使用 `--check-model --checkpoint ./new/path/final`；报告里的路径是来源记录，不是必须的
+位置。模型检查还会报告保存字节的最小余量以及是否满足程序的 `min_margin` 策略；
+余量偏低会被显示，但不会单独判为失败。
 当前位置。
 
 `--json` 输出完整验证结果。退出码 `0` 表示报告完整且请求的模型检查通过；`1` 表示请求的

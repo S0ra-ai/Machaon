@@ -56,7 +56,7 @@ def fake_result(status="applied", final=True):
     return Result()
 
 
-def fake_check(passed=True):
+def fake_check(passed=True, margin=0.25):
     calls = []
 
     def check(model, facts, **kwargs):
@@ -71,6 +71,7 @@ def fake_check(passed=True):
                     "answer": answer,
                     "answer_text": answer,
                     "passed": passed,
+                    "metrics": {"min_margin": margin},
                 }
                 for index, (prompt, answer) in enumerate(facts, 1)
             ],
@@ -617,6 +618,11 @@ class TestProgramReportVerification(unittest.TestCase):
         self.assertTrue(result["model_check"]["performed"])
         self.assertTrue(result["model_check"]["passed"])
         self.assertTrue(result["model_check"]["matches_report"])
+        self.assertEqual(result["model_check"]["min_margin"], 0.25)
+        self.assertAlmostEqual(
+            result["model_check"]["policy_min_margin"], 0.25
+        )
+        self.assertTrue(result["model_check"]["margin_ok"])
         self.assertEqual(len(calls[0][1]), 2)
         self.assertTrue(calls[0][0].endswith("/models/lesson/final"))
 
@@ -626,6 +632,14 @@ class TestProgramReportVerification(unittest.TestCase):
         result = verify_program_report(path, check_model=True, check_fn=check)
         self.assertFalse(result["model_check"]["passed"])
         self.assertFalse(result["model_check"]["matches_report"])
+
+    def test_model_check_reports_a_margin_below_the_program_policy(self):
+        _root, _program_path, path, _document = self._report()
+        check, _calls = fake_check(margin=0.1)
+        result = verify_program_report(path, check_model=True, check_fn=check)
+        self.assertTrue(result["model_check"]["passed"])
+        self.assertEqual(result["model_check"]["min_margin"], 0.1)
+        self.assertFalse(result["model_check"]["margin_ok"])
 
     def test_missing_saved_checkpoint_is_reported(self):
         _root, _program_path, path, document = self._report(accepted=False)

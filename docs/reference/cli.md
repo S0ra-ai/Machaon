@@ -271,7 +271,9 @@ program address recorded in the report. `--check-model` reloads the reported
 checkpoint, re-runs every declared fact, and compares the live verdict with the
 recorded one. If the checkpoint moved, pass
 `--check-model --checkpoint ./new/path/final`; the report path remains a
-provenance field rather than a required location.
+provenance field rather than a required location. The model check also reports
+the smallest saved-byte margin and whether it meets the program's `min_margin`
+policy; a low margin is shown, not turned into a failure.
 
 `--json` prints the complete verification result. Exit code `0` means the
 report is intact and any requested model check passed, `1` means a requested

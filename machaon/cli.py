@@ -1375,6 +1375,14 @@ def _cmd_program_verify(args) -> int:
             verdict = "PASS" if model_check.get("passed") else "FAIL"
             print("model check: %s (%d/%d facts)" % (verdict, passed, len(checks)))
             print("checkpoint : %s" % model_check.get("checkpoint"))
+            if model_check.get("min_margin") is not None:
+                low = model_check.get("margin_ok") is False
+                print("margin     : %.3f%s" % (
+                    float(model_check["min_margin"]),
+                    " (below policy %.3f)" % float(
+                        model_check["policy_min_margin"]
+                    ) if low else "",
+                ))
             if model_check.get("reported_passed") is not None:
                 print("report says: %s" % (
                     "PASS" if model_check["reported_passed"] else "FAIL"

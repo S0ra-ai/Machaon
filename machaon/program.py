@@ -1035,6 +1035,20 @@ def verify_program_report(
                 % (type(exc).__name__, exc)
             ) from exc
         live = bool(checked.get("passed"))
+        checked_facts = checked.get("facts", [])
+        margins = []
+        for fact in checked_facts:
+            if not isinstance(fact, Mapping):
+                continue
+            value = (fact.get("metrics") or {}).get("min_margin")
+            if value is not None:
+                margins.append(float(value))
+        policy = program.get("policy")
+        policy = policy if isinstance(policy, Mapping) else {}
+        try:
+            policy_margin = float(policy.get("min_margin", 0.25))
+        except (TypeError, ValueError):
+            policy_margin = None
         reported = document.get("verification")
         reported_passed = (
             bool(reported.get("passed"))
@@ -1049,7 +1063,13 @@ def verify_program_report(
             "matches_report": (
                 None if reported_passed is None else live == reported_passed
             ),
-            "facts": checked.get("facts", []),
+            "min_margin": min(margins) if margins else None,
+            "policy_min_margin": policy_margin,
+            "margin_ok": (
+                None if not margins or policy_margin is None
+                else min(margins) >= policy_margin
+            ),
+            "facts": checked_facts,
         }
     return result
 
