@@ -82,7 +82,7 @@ class TestRegistration(unittest.TestCase):
             "open_model", "model_status", "capture_baseline",
             "propose_edit", "propose_batch", "propose_action", "apply_edit",
             "evaluate", "assess_wsp", "assess_generation_wsp",
-            "search_rome_layers", "teach", "rollback",
+            "search_rome_layers", "teach", "save_checkpoint", "rollback",
         }
         self.assertEqual(set(server.tools), expected)
 
@@ -97,6 +97,8 @@ class TestRegistration(unittest.TestCase):
             server = build_server()
         for name in ("model_status", "apply_edit", "rollback"):
             self.assertIn("no model is open", server.tools[name]()["error"], msg=name)
+        refusal = server.tools["save_checkpoint"]("out")
+        self.assertIn("no model is open", refusal["error"])
         refusal = server.tools["propose_action"](
             "def edit(W):\n    return 0.001 * W\n", "test", 0
         )
@@ -129,6 +131,32 @@ class TestRegistration(unittest.TestCase):
         self.assertEqual(captured["dtype"], "auto")
         self.assertEqual(captured["device"], "mps")
         self.assertEqual(result["device"], "mps:0")
+
+    def test_save_checkpoint_persists_the_current_session(self):
+        with FakeMCPModules():
+            server = build_server()
+
+        class FakeSession:
+            def state(self):
+                return types.SimpleNamespace(model="toy", edited=["w"])
+
+        session = FakeSession()
+        captured = {}
+
+        def fake_save(current, out_dir):
+            captured["session"] = current
+            captured["out_dir"] = out_dir
+            return {"output": out_dir}
+
+        with mock.patch(
+            "machaon.session.Session.open", return_value=session
+        ), mock.patch("machaon.checkpointing.save_session", side_effect=fake_save):
+            server.tools["open_model"]("toy")
+            result = server.tools["save_checkpoint"]("out")
+
+        self.assertIs(captured["session"], session)
+        self.assertEqual(captured["out_dir"], "out")
+        self.assertEqual(result["saved"]["output"], "out")
 
     def test_parse_intent_delegates(self):
         with FakeMCPModules():

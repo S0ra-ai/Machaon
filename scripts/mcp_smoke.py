@@ -24,7 +24,7 @@ EXPECTED = {
     "open_model", "model_status", "capture_baseline", "propose_edit",
     "propose_batch", "propose_action", "apply_edit", "evaluate",
     "assess_wsp", "assess_generation_wsp", "search_rome_layers", "teach",
-    "rollback",
+    "save_checkpoint", "rollback",
 }
 
 

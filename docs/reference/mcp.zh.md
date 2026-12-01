@@ -59,7 +59,7 @@ Header/evidence 工具委托给 `machaon.tools` 中的普通函数；`check_save
 无副作用预检，返回与 CLI/Web plan 相同的模型、输出、报告路径与 starter 下载信息；
 `run_program` 与 CLI/Web 共用同一执行器和保存字节复验。
 `verify_program_report` 面对损坏或被改过的报告时返回
-`{"valid": false, "error": ...}`，而不是让异常穿透传输层。服务器现在暴露 28 个工具。
+`{"valid": false, "error": ...}`，而不是让异常穿透传输层。服务器现在暴露 29 个工具。
 传输层本身不增加行为。
 
 ## 模型级工具
@@ -80,6 +80,7 @@ Header/evidence 工具委托给 `machaon.tools` 中的普通函数；`check_save
 | `assess_generation_wsp(prompts, expected, max_new_tokens, headroom_max_new_tokens, match, seed)` | 生成 candidate/base/control/headroom 并附加机制门 |
 | `search_rome_layers(prompt, target, layers, solver, max_rel_norm, min_margin, metric, max_evaluations)` | 在每层尝试 ROME，评估后回滚 |
 | `teach(sentence, prompt, answer, layers, solver, max_rel_norm, min_margin, dry_run)` | 运行完整教学配方：搜索、应用、验证或回滚 |
+| `save_checkpoint(out_dir)` | 把当前 session 已应用的 delta 写成新检查点 |
 | `rollback()` | 还原每个已编辑 tensor |
 
 预期循环正是 `machaon.session` 中的那一个：

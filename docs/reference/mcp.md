@@ -67,7 +67,7 @@ model, output, report-path and starter-download preflight as the CLI/Web plan;
 `run_program` delegates to the same program runner as the CLI and Web console,
 including its saved-byte verification. `verify_program_report` returns
 `{"valid": false, "error": ...}` for a malformed or modified report instead of
-raising through the transport. The server exposes 28 tools. The transport adds
+raising through the transport. The server exposes 29 tools. The transport adds
 no behaviour.
 
 ## Model-level tools
@@ -89,6 +89,7 @@ other tool is cheap.
 | `assess_generation_wsp(prompts, expected, max_new_tokens, headroom_max_new_tokens, match, seed)` | generate candidate/base/control/headroom and attach the mechanism gate |
 | `search_rome_layers(prompt, target, layers, solver, max_rel_norm, min_margin, metric, max_evaluations)` | try ROME at each layer, evaluate and roll back |
 | `teach(sentence, prompt, answer, layers, solver, max_rel_norm, min_margin, dry_run)` | run the full teaching recipe: search, apply, verify, or roll back |
+| `save_checkpoint(out_dir)` | persist the applied session deltas to a new checkpoint |
 | `rollback()` | restore every edited tensor |
 
 The intended loop is exactly the one in `machaon.session`:

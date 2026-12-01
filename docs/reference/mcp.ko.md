@@ -54,7 +54,7 @@ Header/evidence 도구는 `machaon.tools`에, `check_saved`는 `machaon.check`�
 `plan_program`은 파싱과 부작용 없는 준비 검사만 하며 CLI/Web plan과 같은 모델, 출력,
 보고서 경로, starter 다운로드 정보를 반환합니다. `run_program`은 CLI/Web과 같은 실행기와
 저장 바이트 검증을 사용합니다. `verify_program_report`는 손상되거나 변조된 보고서에 예외를
-전달하지 않고 `{"valid": false, "error": ...}`를 반환합니다. 서버는 28개 도구를
+전달하지 않고 `{"valid": false, "error": ...}`를 반환합니다. 서버는 29개 도구를
 노출합니다. 전송은 동작을 추가하지 않습니다.
 
 ## 모델 수준 도구
@@ -72,6 +72,7 @@ Header/evidence 도구는 `machaon.tools`에, `check_saved`는 `machaon.check`�
 | `apply_edit()` | 대기 중 제안을 쓰고 예산을 원자적으로 청구 |
 | `evaluate(prompts, targets)` | 정확도, KL, baseline 대비 perplexity |
 | `teach(sentence, prompt, answer, layers, solver, max_rel_norm, min_margin, dry_run)` | 검색·적용·검증·롤백을 한 번에 실행 |
+| `save_checkpoint(out_dir)` | 적용된 session delta를 새 체크포인트로 저장 |
 | `rollback()` | 편집된 모든 tensor 복원 |
 
 의도된 루프는 `machaon.session`과 같습니다:

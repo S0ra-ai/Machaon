@@ -55,7 +55,7 @@ Header/evidence ツールは `machaon.tools` の普通の関数に、`check_save
 同じモデル、出力、レポートパス、starter ダウンロード情報を返します。`run_program` は
 CLI/Web と同じ実行器と
 保存バイト検証を使います。`verify_program_report` は破損・改変されたレポートに対して
-例外を透過させず `{"valid": false, "error": ...}` を返します。サーバーは 28 個の
+例外を透過させず `{"valid": false, "error": ...}` を返します。サーバーは 29 個の
 ツールを公開します。トランスポートは振る舞いを追加しません。
 
 ## モデルレベルツール
@@ -73,6 +73,7 @@ CLI/Web と同じ実行器と
 | `apply_edit()` | 保留中の提案を書き込み、予算を原子的に課金 |
 | `evaluate(prompts, targets)` | 精度、KL、baseline 比のパープレキシティ |
 | `teach(sentence, prompt, answer, layers, solver, max_rel_norm, min_margin, dry_run)` | 検索・適用・検証・ロールバックを一括実行 |
+| `save_checkpoint(out_dir)` | 適用済み session の delta を新しいチェックポイントに保存 |
 | `rollback()` | 編集済み tensor をすべて復元 |
 
 想定ループは `machaon.session` と同じ：

@@ -421,6 +421,17 @@ def create_server():
         return result.to_dict()
 
     @server.tool()
+    def save_checkpoint(out_dir: str) -> Dict[str, Any]:
+        """Write the applied session deltas to a new checkpoint directory."""
+        if current() is None:
+            return NO_MODEL
+        from .checkpointing import save_session
+
+        session = current()
+        saved = save_session(session, out_dir)
+        return {"saved": saved, "state": session.state().__dict__}
+
+    @server.tool()
     def rollback() -> Dict[str, Any]:
         """Restore every edited tensor to its original bytes."""
         if current() is None:

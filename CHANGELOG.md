@@ -8,6 +8,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- MCP `save_checkpoint(out_dir)` persists an edited session to a new
+  checkpoint, so an agent can complete the teach → save → check loop without
+  switching to the CLI or Web console. The tool surface is now 29.
 - `machaon program-new`: generate a reviewable `.machaon` text program from one
   or more `--teach` sentences. The generated file is round-tripped through the
   normal program parser, defaults to the SmolLM2 starter and a derived output
