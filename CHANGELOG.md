@@ -267,6 +267,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Web weight-program cards localize `margin_failed`, `verification_failed`
+  and the other run statuses instead of mixing a raw status token into the
+  localized header.
 - `machaon program-verify --check-model` ends with one `verification`
   verdict; a waived margin prints `verification: FAIL (margin waived)`.
 - `machaon first` prints the saved-byte verification before the next-step

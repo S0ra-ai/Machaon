@@ -734,7 +734,7 @@
     card.innerHTML =
       '<div class="teach-status"><strong>' +
       escapeHtml(t(document ? "program.runStatus" : "program.planStatus",
-        { status })) +
+        { status: programLabel(status) })) +
       '</strong><span class="badge ' + (accepted ? "live" : "quiet") + '">' +
       escapeHtml(t("program.factCount", { n: facts.length })) + "</span></div>" +
       '<div class="teach-grid">' +
@@ -1338,6 +1338,12 @@
 
   function teachLabel(status) {
     const key = "teach.status." + status;
+    const value = t(key);
+    return value === key ? String(status || "") : value;
+  }
+
+  function programLabel(status) {
+    const key = "program.status." + status;
     const value = t(key);
     return value === key ? String(status || "") : value;
   }
