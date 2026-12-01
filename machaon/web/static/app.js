@@ -2019,6 +2019,8 @@
       const device = ($("#device").value || "").trim()
         || String((state.session && state.session.device) || "").trim();
       if (device) body.device = device;
+      const dtype = ($("#dtype").value || "").trim();
+      if (dtype) body.dtype = dtype;
     }
     const current = el.programText.value.trim();
     if (el.programVerifyMatch && el.programVerifyMatch.checked && current) {

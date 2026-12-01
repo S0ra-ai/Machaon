@@ -210,6 +210,7 @@ def create_server():
         check_model: bool = False,
         checkpoint: Optional[str] = None,
         device: Optional[str] = None,
+        dtype: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Verify a report and optionally its facts; read `verification_passed`."""
         from .program import verify_program_report as verify_report
@@ -221,6 +222,7 @@ def create_server():
                 check_model=check_model,
                 checkpoint=checkpoint,
                 device=device,
+                dtype=dtype,
             )
         except Exception as exc:
             return {"valid": False, "error": str(exc)}

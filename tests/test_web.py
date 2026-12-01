@@ -755,6 +755,7 @@ class TestWebApp(unittest.TestCase):
                     "check_model": True,
                     "checkpoint": str(self.root),
                     "device": "cpu",
+                    "dtype": "float32",
                 },
             )
             job = _wait_for_job(
@@ -762,6 +763,7 @@ class TestWebApp(unittest.TestCase):
             )
         self.assertEqual(job["status"], "done")
         self.assertEqual(verify.call_args.kwargs["device"], "cpu")
+        self.assertEqual(verify.call_args.kwargs["dtype"], "float32")
 
     def test_fetch_starter_downloads_below_an_allowed_root(self):
         dest = self.root / "Smol"

@@ -512,9 +512,10 @@ class TestCli(unittest.TestCase):
 
             run(
                 "program-verify", "/tmp/report.json",
-                "--check-model", "--device", "cpu",
+                "--check-model", "--device", "cpu", "--dtype", "float32",
             )
             self.assertEqual(verify.call_args.kwargs["device"], "cpu")
+            self.assertEqual(verify.call_args.kwargs["dtype"], "float32")
 
     def test_program_new_writes_a_runnable_program(self):
         with tempfile.TemporaryDirectory() as tmp:

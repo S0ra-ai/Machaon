@@ -1403,6 +1403,7 @@ def _cmd_program_verify(args) -> int:
             check_model=args.check_model,
             checkpoint=args.checkpoint,
             device=args.verify_device,
+            dtype=args.verify_dtype,
         )
     except (OSError, ValueError, TypeError, ProgramReportError) as exc:
         if args.json:
@@ -1972,6 +1973,10 @@ def main(argv=None) -> int:
     p_program_verify.add_argument(
         "--device", dest="verify_device", default=None,
         help="with --check-model, override the device recorded in the report",
+    )
+    p_program_verify.add_argument(
+        "--dtype", dest="verify_dtype", default=None,
+        help="with --check-model, override the dtype recorded in the report",
     )
     p_program_verify.add_argument(
         "--no-margin-gate", action="store_true",

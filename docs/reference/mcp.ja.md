@@ -48,7 +48,7 @@ Claude Desktop（`claude_desktop_config.json`）：
 | `check_saved(model, sentence, prompt, answer, facts, min_margin, dtype, device, quantize)` | 保存済みチェックポイントを読み直し、共有 session なしで 1 つまたは複数の事実を評価。既定の `min_margin=0.25` は下回ると失敗 |
 | `plan_program(path)` | モデルを読み込まず、プログラム解析とモデル/出力/ダウンロードの準備情報を返す |
 | `run_program(path, verify, out, report_out)` | 出力/レポートの上書きを指定でき、保存バイトと全事実を検証しながら実行 |
-| `verify_program_report(path, program_path, check_model, checkpoint, device)` | レポートの内容アドレス、任意のプログラムハッシュ、任意の保存バイト事実を検証。`device` は記録デバイスを上書き。`verification_passed` は余量ポリシーを含み、モデル検証なしでは `null` |
+| `verify_program_report(path, program_path, check_model, checkpoint, device, dtype)` | レポートの内容アドレス、任意のプログラムハッシュ、任意の保存バイト事実を検証。`device`/`dtype` は記録ランタイムを上書き。`verification_passed` は余量ポリシーを含み、モデル検証なしでは `null` |
 | `parse_intent(sentence)` | 自然言語の教学リクエストを正確な契約へコンパイル |
 
 Header/evidence ツールは `machaon.tools` の普通の関数に、`check_saved` は

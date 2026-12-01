@@ -128,10 +128,12 @@ class TestRegistration(unittest.TestCase):
             return_value={"valid": True},
         ) as verify:
             result = server.tools["verify_program_report"](
-                "report.json", check_model=True, device="cpu"
+                "report.json", check_model=True, device="cpu",
+                dtype="float32",
             )
         self.assertTrue(result["valid"])
         self.assertEqual(verify.call_args.kwargs["device"], "cpu")
+        self.assertEqual(verify.call_args.kwargs["dtype"], "float32")
 
     def test_session_tools_refuse_without_a_model(self):
         with FakeMCPModules():

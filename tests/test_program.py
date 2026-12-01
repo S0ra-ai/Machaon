@@ -688,13 +688,15 @@ class TestProgramReportVerification(unittest.TestCase):
         self.assertFalse(fact["overall_passed"])
         self.assertEqual(fact["status"], "margin_failed")
 
-    def test_model_check_device_can_be_overridden(self):
+    def test_model_check_device_and_dtype_can_be_overridden(self):
         _root, _program_path, path, _document = self._report()
         check, calls = fake_check()
         result = verify_program_report(
-            path, check_model=True, check_fn=check, device="cpu"
+            path, check_model=True, check_fn=check, device="cpu",
+            dtype="float32",
         )
         self.assertEqual(calls[0][2]["device"], "cpu")
+        self.assertEqual(calls[0][2]["dtype"], "float32")
         self.assertEqual(result["model_check"]["device"], "cpu")
 
     def test_missing_saved_checkpoint_is_reported(self):

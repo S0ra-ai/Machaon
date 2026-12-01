@@ -256,7 +256,7 @@ cat program-report.json | machaon program-verify -
 会重新加载报告指向的检查点，重跑全部声明事实，并比较实时结论与报告结论。检查点被移动时，
 使用 `--check-model --checkpoint ./new/path/final`；报告里的路径是来源记录，不是必须的
 位置。`--device cpu` 可以覆盖报告记录的设备，便于在另一台机器上复验 CUDA/MPS 报告。
-模型检查还会报告保存字节的最小余量以及是否满足程序的 `min_margin` 策略；
+`--dtype float32` 可以覆盖记录的 dtype。模型检查还会报告保存字节的最小余量以及是否满足程序的 `min_margin` 策略；
 实时余量低于策略时命令失败，`--no-margin-gate` 只报告而不失败。不加载模型时，
 如果运行记录中带有余量，也会打印 `recorded margin`。
 模型检查还会打印实际 `device`。
