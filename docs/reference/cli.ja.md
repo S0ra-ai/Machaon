@@ -61,7 +61,9 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 ```
 
 既定の `--dtype auto` は保存時の dtype を読みます。`--quantize` には
-`--dtype auto` が必要です。JSON は `passed`、`accuracy`、`answer_text` と
+`--dtype auto` が必要です。量子化推論は初回に小さな C++ 拡張をビルドします。
+`ninja` が無い場合は `pip install "machaon[hf]" optimum-quanto ninja` を案内します。
+JSON は `passed`、`accuracy`、`answer_text` と
 元の metrics を含み、通常出力は `PASS` / `FAIL` です。`--facts` は
 チェックポイントを一度だけ読み、各事実を検証します。1 つでも失敗すると終了コード 1 です。
 通常出力の表は各事実の余量を表示し、基準を下回る行を明示します。

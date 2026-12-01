@@ -59,7 +59,9 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 ```
 
 The default `--dtype auto` reads the stored checkpoint dtype. `--quantize`
-requires `--dtype auto`. The JSON output includes `passed`, `accuracy`,
+requires `--dtype auto`. Quantized inference compiles a small C++ extension on
+first use; if `ninja` is missing, the CLI names
+`pip install "machaon[hf]" optimum-quanto ninja`. The JSON output includes `passed`, `accuracy`,
 `answer_text` and the raw metrics; the human form prints `PASS` or `FAIL` and
 the target-logit `margin` when it is available.
 `--facts` loads the list once and checks every entry, exiting 1 if any fact

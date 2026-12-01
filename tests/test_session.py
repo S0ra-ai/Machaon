@@ -457,6 +457,51 @@ class TestQuantizedOpen(unittest.TestCase):
         self.assertEqual(captured["device_map"], "cpu")
         self.assertEqual(captured["quantization_config"].weights, "int4")
 
+    def test_missing_ninja_is_named_at_inference_time(self):
+        import machaon.session as session_module
+
+        session = session_module.Session.__new__(session_module.Session)
+        session.runtime = SimpleNamespace(
+            next_logits=lambda _prompts: (_ for _ in ()).throw(
+                RuntimeError("Ninja is required to load C++ extensions")
+            )
+        )
+        with self.assertRaisesRegex(ImportError, "optimum-quanto ninja"):
+            session.evaluate(["The capital is"], [" Paris"])
+
+    def test_missing_ninja_names_the_quantized_install(self):
+        import machaon.runtime.hf as hf
+        import machaon.session as session_module
+
+        model_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(model_dir.cleanup)
+        root = Path(model_dir.name)
+        (root / "config.json").write_text("{}")
+        (root / "model.safetensors").write_bytes(b"")
+        (root / "tokenizer.json").write_text("{}")
+
+        torch_module = ModuleType("torch")
+        torch_module.float32 = "float32"
+        torch_module.float16 = "float16"
+        torch_module.bfloat16 = "bfloat16"
+        transformers_module = ModuleType("transformers")
+        transformers_module.AutoTokenizer = SimpleNamespace(
+            from_pretrained=lambda _path: object()
+        )
+        transformers_module.QuantoConfig = lambda weights: None
+
+        def loader(_path, **kwargs):
+            raise RuntimeError("Ninja is required to load C++ extensions")
+
+        with mock.patch.dict(
+            "sys.modules",
+            {"torch": torch_module, "transformers": transformers_module},
+        ), mock.patch.object(hf, "load_pretrained", loader):
+            with self.assertRaisesRegex(ImportError, "optimum-quanto ninja"):
+                session_module.Session.open(
+                    model_dir.name, dtype="auto", quantize="int4"
+                )
+
 
 class TestBrokenCheckpoint(unittest.TestCase):
     def test_interrupted_download_fails_before_the_tokenizer(self):

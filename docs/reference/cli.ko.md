@@ -60,7 +60,9 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 ```
 
 기본 `--dtype auto`는 저장된 dtype을 읽습니다. `--quantize`에는
-`--dtype auto`가 필요합니다. JSON은 `passed`, `accuracy`, `answer_text`와
+`--dtype auto`가 필요합니다. 양자화 추론은 처음 사용할 때 작은 C++ 확장을
+빌드하며, `ninja`가 없으면 `pip install "machaon[hf]" optimum-quanto ninja`를 안내합니다.
+JSON은 `passed`, `accuracy`, `answer_text`와
 원본 metrics를 포함하며, 사람이 읽는 출력은 `PASS` / `FAIL`입니다. `--facts`는
 체크포인트를 한 번만 읽고 각 사실을 검사하며, 하나라도 실패하면 종료 코드 1입니다.
 사람이 읽는 표는 각 사실의 여유를 출력하고 기준 미달 행을 표시합니다.

@@ -358,6 +358,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Quantized inference without Ninja now names
+  `pip install "machaon[hf]" optimum-quanto ninja` instead of surfacing the raw
+  torch C++ extension error.
 - `machaon first` now prints its `program-new` share command with paths
   relative to the working directory, so the generated program is portable.
 - `machaon program-new` rewrites local absolute `--model`/`--output` paths

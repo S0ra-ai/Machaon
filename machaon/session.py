@@ -146,7 +146,15 @@ class Session:
             kwargs["device_map"] = "auto" if device == "auto" else (device or "cpu")
         elif device == "auto":
             kwargs["device_map"] = "auto"
-        model = load_pretrained(model_path, **kwargs).eval()
+        try:
+            model = load_pretrained(model_path, **kwargs).eval()
+        except RuntimeError as exc:
+            if "Ninja is required" in str(exc):
+                raise ImportError(
+                    'quantized Session.open needs Ninja: pip install '
+                    '"machaon[hf]" optimum-quanto ninja'
+                ) from exc
+            raise
         if quantize is None and device is not None and device != "auto":
             model = model.to(device)
         return cls(HFModel(model, tokenizer), model_path, budget, quantize=quantize)
@@ -772,7 +780,15 @@ class Session:
                  targets: Sequence[Any]) -> Dict[str, Any]:
         if not prompts:
             raise ValueError("no prompts to evaluate")
-        logits = self.runtime.next_logits(prompts)
+        try:
+            logits = self.runtime.next_logits(prompts)
+        except RuntimeError as exc:
+            if "Ninja is required" in str(exc):
+                raise ImportError(
+                    'quantized inference needs Ninja: pip install '
+                    '"machaon[hf]" optimum-quanto ninja'
+                ) from exc
+            raise
         predicted = np.asarray(logits).argmax(axis=-1)
         expected = np.asarray([
             self.token_id(t) if isinstance(t, str) else int(t) for t in targets
