@@ -1085,6 +1085,7 @@ def verify_program_report(
         result["model_check"] = {
             "performed": True,
             "checkpoint": target,
+            "device": checked.get("device"),
             "passed": live,
             "reported_passed": reported_passed,
             "matches_report": (

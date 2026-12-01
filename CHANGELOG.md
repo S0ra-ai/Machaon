@@ -274,6 +274,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   run never hides whether it used CPU or GPU.
 - `machaon check` also prints the resolved device; the docs note that the same
   saved bytes can report a slightly different margin on CPU and MPS.
+- `machaon program-verify --check-model` reports the device used for the live
+  fact check; the Web report card shows it beside the saved-byte verdict.
 - A saved-check result whose answer reproduced but whose margin failed now
   reports `status: margin_failed`, matching teaching and program runs. A fact
   list marks the same status on each low-margin row.

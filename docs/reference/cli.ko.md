@@ -269,6 +269,7 @@ cat program-report.json | machaon program-verify -
 충족 여부도 표시합니다. 실측 여유가 정책보다 낮으면 명령이 실패하며,
 `--no-margin-gate`를 주면 실패시키지 않고 보고만 합니다. 모델을 로드하지
 않아도 실행 시 기록된 여유가 있으면 `recorded margin`으로 표시합니다.
+모델 검사는 실제 `device`도 표시합니다.
 사람이 읽는 출력은 마지막에 `verification` 판정을 한 줄로 표시합니다. 게이트를
 면제하면 `verification: FAIL (margin waived)`가 됩니다.
 

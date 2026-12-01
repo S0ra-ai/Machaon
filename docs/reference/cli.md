@@ -292,6 +292,7 @@ the smallest saved-byte margin and whether it meets the program's `min_margin`
 policy; a live margin below that policy fails the command, and
 `--no-margin-gate` reports it without failing. Without a model load, the
 report's recorded margin is printed when the run captured one.
+The model check also prints the resolved `device`.
 The human output ends with a single `verification` verdict; with the gate
 waived it reads `verification: FAIL (margin waived)`.
 

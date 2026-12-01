@@ -64,6 +64,7 @@ def fake_check(passed=True, margin=0.25):
         return {
             "passed": passed,
             "model": model,
+            "device": "cpu",
             "facts": [
                 {
                     "index": index,
@@ -650,6 +651,7 @@ class TestProgramReportVerification(unittest.TestCase):
         check, calls = fake_check()
         result = verify_program_report(path, check_model=True, check_fn=check)
         self.assertTrue(result["model_check"]["performed"])
+        self.assertEqual(result["model_check"]["device"], "cpu")
         self.assertTrue(result["model_check"]["passed"])
         self.assertTrue(result["model_check"]["matches_report"])
         self.assertEqual(result["model_check"]["min_margin"], 0.25)

@@ -1421,6 +1421,8 @@ def _cmd_program_verify(args) -> int:
             verdict = "PASS" if model_check.get("passed") else "FAIL"
             print("model check: %s (%d/%d facts)" % (verdict, passed, len(checks)))
             print("checkpoint : %s" % model_check.get("checkpoint"))
+            if model_check.get("device"):
+                print("device     : %s" % model_check["device"])
             if model_check.get("min_margin") is not None:
                 low = model_check.get("margin_ok") is False
                 print("margin     : %.3f%s" % (

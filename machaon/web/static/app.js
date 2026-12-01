@@ -785,7 +785,7 @@
       ? t(model.passed ? "program.modelVerified" : "program.modelVerifyFailed", {
         passed: (model.facts || []).filter((item) => item.passed).length,
         total: (model.facts || []).length,
-      })
+      }) + (model.device ? " · " + model.device : "")
       : t("program.modelVerifyNotRun");
     const matchLine = (model && model.reported_passed !== null
       && model.reported_passed !== undefined)
