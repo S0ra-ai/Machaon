@@ -42,7 +42,7 @@ tensor, forward, value solver의 backward가 해당 장치에서 실행됩니다
 12층 편집은 뒤의 12개 블록을 통과해야 합니다. Qwen2.5-0.5B에서 같은 편집이 12층 rel. Δ 0.150, 20층 0.0043 — 35배 차이입니다.
 
 **Hugging Face에 접근할 수 없습니다.**
-`python scripts/fetch_model.py --repo ... --dest ...`를 쓰면 ModelScope로 폴백합니다. 또는 `HF_ENDPOINT=https://hf-mirror.com`을 설정하세요. 스크립트는 전송 후 safetensors 헤더도 검증합니다.
+`machaon fetch --repo ... --dest ...`를 쓰면 ModelScope로 폴백합니다. 또는 `HF_ENDPOINT=https://hf-mirror.com`을 설정하세요. 다운로더는 전송 후 safetensors 헤더도 검증합니다.
 
 **왜 반복률을 baseline 상대로 보고하나요?**
 GPT-2는 편집 전부터 greedy decoding에서 루프를 돌기 때문입니다. 절대 임계값은 편집되지 않은 모델도 실패시켜 편집에 대해 아무것도 알려주지 않습니다.

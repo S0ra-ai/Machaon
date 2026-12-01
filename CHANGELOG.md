@@ -311,6 +311,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Missing-checkpoint errors and the FAQ now point to the installed
+  `machaon fetch` command instead of the repository-only download script.
 - A missing absolute or local checkpoint path now fails before importing the
   HF stack, with a `machaon fetch` pointer instead of a Hugging Face repo-id
   error. A path that is a file is named as "must be a directory".

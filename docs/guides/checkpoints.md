@@ -32,7 +32,7 @@ Reads headers only. Useful before you commit to loading a multi-gigabyte model.
 ## Download a model
 
 ```bash
-python scripts/fetch_model.py --repo Qwen/Qwen2.5-1.5B --dest ./qwen15b
+machaon fetch --repo Qwen/Qwen2.5-1.5B --dest ./qwen15b
 ```
 
 Tries `huggingface.co`, then `hf-mirror.com`, then ModelScope, and verifies every

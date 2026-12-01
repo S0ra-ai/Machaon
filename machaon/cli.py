@@ -662,7 +662,7 @@ def _cmd_teach(args) -> int:
     if not model_path.exists():
         return _error(
             "%s: no such checkpoint; download it first with "
-            "python scripts/fetch_model.py --repo <repo> --dest %s"
+            "machaon fetch --repo <repo> --dest %s"
             % (args.model, args.model)
         )
     if not model_path.is_dir():
@@ -918,7 +918,9 @@ def _cmd_teach_many(args) -> int:
     model_path = Path(args.model).expanduser()
     if not model_path.exists():
         return _error(
-            "%s: no such checkpoint; run machaon fetch --starter qwen05b" % args.model
+            "%s: no such checkpoint; run "
+            "machaon fetch --starter qwen05b --dest %s"
+            % (args.model, args.model)
         )
     if not model_path.is_dir():
         return _error(

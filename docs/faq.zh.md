@@ -42,7 +42,7 @@ CUDA/MPS 是否可用。发布 CI 没有 GPU runner，因此 GPU/MPS 路径是�
 第 12 层的编辑要穿过后面十二个 block。Qwen2.5-0.5B 上同一个编辑在第 12 层 rel. Δ 是 0.150，在第 20 层是 0.0043——35 倍差异。
 
 **我所在的地方访问不了 Hugging Face。**
-用 `python scripts/fetch_model.py --repo ... --dest ...`，它会回退到 ModelScope；或设置 `HF_ENDPOINT=https://hf-mirror.com`。脚本还会在传输后校验 safetensors header。
+用 `machaon fetch --repo ... --dest ...`，它会回退到 ModelScope；或设置 `HF_ENDPOINT=https://hf-mirror.com`。下载器还会在传输后校验 safetensors header。
 
 **为什么重复率相对 baseline 报告？**
 因为 GPT-2 在你动手之前就会在 greedy decoding 下循环。绝对阈值会把未编辑模型也判失败，那说明不了编辑的问题。

@@ -43,7 +43,7 @@ GPU runner がないため、GPU/MPS 経路はサポートされローカル検�
 層 12 の編集は後ろ 12 ブロックを通過します。Qwen2.5-0.5B では同じ編集が層 12 で rel. Δ 0.150、層 20 で 0.0043——35 倍の差です。
 
 **Hugging Face にアクセスできません。**
-`python scripts/fetch_model.py --repo ... --dest ...` を使うと ModelScope にフォールバックします。または `HF_ENDPOINT=https://hf-mirror.com` を設定してください。スクリプトは転送後に safetensors ヘッダーも検証します。
+`machaon fetch --repo ... --dest ...` を使うと ModelScope にフォールバックします。または `HF_ENDPOINT=https://hf-mirror.com` を設定してください。ダウンローダーは転送後に safetensors ヘッダーも検証します。
 
 **なぜ反復率を baseline 相対で報告するのですか？**
 GPT-2 は編集前から greedy decoding でループするからです。絶対しきい値は未編集モデルも失敗させ、編集について何も教えません。

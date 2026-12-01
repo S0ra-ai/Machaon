@@ -26,7 +26,7 @@ text-only causal models it keeps the ordinary `AutoModelForCausalLM` path.
 ModelScope is usually the fastest endpoint from mainland China:
 
 ```bash
-python scripts/fetch_model.py \
+machaon fetch \
   --repo Qwen/Qwen3.6-27B \
   --dest ./qwen36-27b \
   --endpoint modelscope

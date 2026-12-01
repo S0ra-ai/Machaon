@@ -31,7 +31,7 @@ ckpt.summary()
 ## 下载模型
 
 ```bash
-python scripts/fetch_model.py --repo Qwen/Qwen2.5-1.5B --dest ./qwen15b
+machaon fetch --repo Qwen/Qwen2.5-1.5B --dest ./qwen15b
 ```
 
 依次尝试 `huggingface.co`、`hf-mirror.com`、ModelScope，并校验每个 `.safetensors` header，而不是盲信传输。

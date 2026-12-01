@@ -622,7 +622,8 @@ class TestCli(unittest.TestCase):
         )
         self.assertEqual(code, 2)
         self.assertIn("no such checkpoint", err)
-        self.assertIn("fetch_model.py", err)
+        self.assertIn("machaon fetch --repo", err)
+        self.assertNotIn("scripts/fetch_model.py", err)
 
     def test_teach_refuses_existing_artifact_directories(self):
         with tempfile.TemporaryDirectory() as tmp:

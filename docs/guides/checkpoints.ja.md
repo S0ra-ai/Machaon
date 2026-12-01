@@ -31,7 +31,7 @@ ckpt.summary()
 ## モデルをダウンロード
 
 ```bash
-python scripts/fetch_model.py --repo Qwen/Qwen2.5-1.5B --dest ./qwen15b
+machaon fetch --repo Qwen/Qwen2.5-1.5B --dest ./qwen15b
 ```
 
 `huggingface.co`、`hf-mirror.com`、ModelScope の順に試し、転送を盲信せず各 `.safetensors` ヘッダーを検証します。

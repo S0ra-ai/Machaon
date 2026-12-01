@@ -26,7 +26,7 @@ uv pip install -U "transformers[serving]" torchvision pillow optimum-quanto
 ## 2 · 下载与检查
 
 ```bash
-python scripts/fetch_model.py \
+machaon fetch \
   --repo Qwen/Qwen3.6-27B \
   --dest ./qwen36-27b \
   --endpoint modelscope
