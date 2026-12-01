@@ -1367,6 +1367,10 @@ def _cmd_program_verify(args) -> int:
         print("integrity  : VALID")
         if result.get("program_hash_matches") is not None:
             print("program    : MATCH")
+        if result.get("reported_min_margin") is not None:
+            print("recorded margin: %.3f" % float(
+                result["reported_min_margin"]
+            ))
         if model_check is None:
             print("model check: not run (pass --check-model to reload the checkpoint)")
         else:

@@ -273,7 +273,8 @@ recorded one. If the checkpoint moved, pass
 `--check-model --checkpoint ./new/path/final`; the report path remains a
 provenance field rather than a required location. The model check also reports
 the smallest saved-byte margin and whether it meets the program's `min_margin`
-policy; a low margin is shown, not turned into a failure.
+policy; a low margin is shown, not turned into a failure. Without a model load,
+the report's recorded margin is printed when the run captured one.
 
 `--json` prints the complete verification result. Exit code `0` means the
 report is intact and any requested model check passed, `1` means a requested

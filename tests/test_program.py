@@ -566,6 +566,7 @@ class TestProgramReportVerification(unittest.TestCase):
                         "prompt": fact["prompt"],
                         "answer": fact["answer"],
                         "passed": passed,
+                        "metrics": {"min_margin": 0.375},
                     }
                     for index, fact in enumerate(program.facts, 1)
                 ],
@@ -588,6 +589,11 @@ class TestProgramReportVerification(unittest.TestCase):
         self.assertEqual(
             document["report_sha256"], read_program_report(path)["report_sha256"]
         )
+
+    def test_report_exposes_the_margin_recorded_at_run_time(self):
+        _root, _program_path, path, _document = self._report()
+        result = verify_program_report(path)
+        self.assertEqual(result["reported_min_margin"], 0.375)
 
     def test_modified_report_is_refused(self):
         _root, _program_path, path, document = self._report()

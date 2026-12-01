@@ -270,6 +270,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - `machaon program-verify --check-model` reports the smallest saved-byte margin
   and whether it meets the program's `min_margin` policy, without turning a low
   margin into a hard failure.
+- `machaon program-verify` also displays the margin recorded in the report when
+  no model is loaded, so a report can be triaged before paying for a reload.
 - The Web session state card reports the resolved model dtype alongside the
   device, so `auto` is visible instead of implicit.
 - One-sentence teaching now targets a target-logit margin over the runner-up

@@ -994,8 +994,20 @@ def verify_program_report(
         "accepted": bool(document.get("accepted")),
         "facts": len(program.get("facts", [])),
         "program_hash_matches": None,
+        "reported_min_margin": None,
         "model_check": None,
     }
+    reported_document = document.get("verification")
+    if isinstance(reported_document, Mapping):
+        reported_margins = []
+        for fact in reported_document.get("facts", []) or []:
+            if not isinstance(fact, Mapping):
+                continue
+            value = (fact.get("metrics") or {}).get("min_margin")
+            if value is not None:
+                reported_margins.append(float(value))
+        if reported_margins:
+            result["reported_min_margin"] = min(reported_margins)
 
     if program_path is not None:
         source = load_program(program_path)
