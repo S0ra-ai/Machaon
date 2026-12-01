@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from machaon.cli import main
+from machaon.cli import _program_share_path, main
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -979,6 +979,12 @@ class TestCli(unittest.TestCase):
             )
         self.assertEqual(code, 2)
         self.assertIn("--program-force", err)
+
+    def test_program_share_path_prefers_relative_paths(self):
+        local = os.path.join(os.getcwd(), "models", "demo")
+        self.assertEqual(_program_share_path(local), "./models/demo")
+        outside = os.path.join(os.getcwd(), "..", "demo")
+        self.assertTrue(_program_share_path(outside).startswith(".."))
 
     def test_first_refuses_program_inside_the_output(self):
         with tempfile.TemporaryDirectory() as tmp:

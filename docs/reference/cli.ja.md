@@ -37,6 +37,8 @@ machaon first --program-out ./first.machaon
 対応するプログラムを書き出します。相対パスは生成ファイル基準で、モデルが無い場合だけ
 `fetch` を含みます。`--program-name` はタイトル、`--program-force` は既存ファイルの
 置換です。成功時には完全な `program-new` コマンドも表示します。
+このコマンドは作業ディレクトリからの相対パス（`./models/...`）を使うため、
+生成されるプログラムは共有しやすいままです。
 保存後、`first` は書き出したチェックポイントを再読み込みして事実を再確認します。
 summary と `verified:` 行が `PASS`/`FAIL` を示し、保存後に答えられない場合は
 `verification_failed` で終了コード 1 になります。答えは再現しても余量が

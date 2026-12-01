@@ -35,6 +35,7 @@ machaon first --program-out ./first.machaon
 `--program-out PATH` 会在运行前写出一份匹配的程序；相对路径以程序文件所在目录为基准，
 只有模型缺失时才写 `fetch`，`--program-name` 设置标题，`--program-force` 替换已有文件。
 运行成功时还会打印完整的 `program-new` 命令，即使没有自动生成文件也能复现同一次运行。
+这条命令使用相对工作目录的路径（`./models/...`），生成的程序便于分享。
 保存后，`first` 会重新加载写出的检查点并再次检查所教事实；summary 和
 `verified:` 行会显示 `PASS`/`FAIL`，保存后无法回答时状态为
 `verification_failed` 并退出 1；能回答但余量低于策略时状态为 `margin_failed`

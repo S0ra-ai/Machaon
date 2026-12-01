@@ -34,6 +34,8 @@ machaon first --program-out ./first.machaon
 결과를 출력합니다. 적용/이미 알고 있으면 0, 로컬 검사 거부는 1, 입력 또는
 모델 오류는 2로 종료합니다. `--program-out PATH`는 실행 전에 대응하는 프로그램을
 작성합니다. 상대 경로는 생성 파일 기준이며 모델이 없을 때만 `fetch`를 넣습니다.
+성공 시 출력되는 `program-new` 명령은 작업 디렉터리 기준 상대 경로
+(`./models/...`)를 사용하므로 생성된 프로그램을 공유하기 쉽습니다.
 `--program-name`은 제목, `--program-force`는 기존 파일 교체입니다. 성공하면 전체
 `program-new` 명령도 출력합니다.
 저장 후 `first`는 기록한 체크포인트를 다시 읽어 사실을 재확인합니다. summary와

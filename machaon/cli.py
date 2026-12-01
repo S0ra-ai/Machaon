@@ -294,6 +294,16 @@ def _default_out(model: str) -> str:
     return str(source.with_name(name))
 
 
+def _program_share_path(value: str) -> str:
+    """Keep the generated `program-new` command portable when possible."""
+    source = Path(value).expanduser().resolve()
+    try:
+        relative = os.path.relpath(source, Path.cwd())
+    except ValueError:
+        return str(source)
+    return relative if relative.startswith(".") else "./" + relative
+
+
 def _save_applied(session, out_dir: str) -> dict:
     from .checkpointing import save_session
 
@@ -579,9 +589,9 @@ def _cmd_first(args) -> int:
         if result.accepted:
             from shlex import quote
 
-            model_for_share = str(Path(result.model).expanduser().resolve())
+            model_for_share = _program_share_path(result.model)
             output_for_share = (
-                str(Path(result.final).expanduser().resolve())
+                _program_share_path(result.final)
                 if result.final else None
             )
             share = [

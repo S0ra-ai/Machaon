@@ -32,7 +32,8 @@ the run; the generated program uses paths relative to its own file and includes
 the starter only when the model is missing. `--program-name` sets its title and
 `--program-force` replaces an existing program file. A successful run also
 prints the exact `program-new` command, so the same run can be reproduced even
-without the file.
+without the file. That command uses paths relative to the working directory
+(`./models/...`), so the generated program stays portable.
 
 After saving, `first` reloads the written checkpoint and checks the taught fact
 again. The summary and a `verified:` line report `PASS`/`FAIL`; a saved
