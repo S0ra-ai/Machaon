@@ -117,7 +117,8 @@ prefill, local `.machaon` import, SmolLM2 / two-fact / bilingual-Qwen templates,
 recent programs and runs, the fact-list generator, and report verification.
 **Verify report** checks the report's SHA-256 and structure; **Verify + model**
 also reloads the checkpoint and re-runs the facts. A live margin below the
-program's `min_margin` policy is shown as a warning under the result. Optional
+program's `min_margin` policy turns the badge red and adds a warning under the
+result. Optional
 checkboxes require the current editor program to match or use the selected
 checkpoint instead of the recorded path. Relative paths and all browser file
 access use the same allowlist as every other console operation.

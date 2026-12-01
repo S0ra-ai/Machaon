@@ -777,10 +777,13 @@
       && model.reported_passed !== undefined)
       ? t(model.matches_report ? "program.reportMatch" : "program.reportMismatch")
       : "";
-    const marginLine = (model && model.margin_ok === false)
+    const marginFailed = !!(model && (
+      model.margin_passed === false || model.margin_ok === false
+    ));
+    const marginLine = marginFailed
       ? t("program.marginBelowPolicy", {
-        margin: Number(model.min_margin).toFixed(3),
-        policy: Number(model.policy_min_margin).toFixed(3),
+        margin: fmt(model.min_margin),
+        policy: fmt(model.policy_min_margin),
       })
       : "";
     const accepted = payload.accepted ? t("program.acceptedYes")
@@ -790,8 +793,11 @@
       '<div class="teach-status"><strong>' +
       escapeHtml(t(integrity ? "program.integrityValid"
         : "program.integrityInvalid")) +
-      '</strong><span class="badge ' + (integrity ? "live" : "quiet") + '">' +
-      escapeHtml(String(payload.status || "unknown")) + "</span></div>" +
+      '</strong><span class="badge ' +
+      (marginFailed ? "bad" : (integrity ? "live" : "quiet")) + '">' +
+      escapeHtml(marginFailed
+        ? t("check.marginShort")
+        : String(payload.status || "unknown")) + "</span></div>" +
       '<div class="teach-grid">' +
       "<span>" + escapeHtml(t("program.reportSha")) +
       '<br><strong class="mono tiny">' +
