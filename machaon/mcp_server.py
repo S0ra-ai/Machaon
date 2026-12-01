@@ -223,11 +223,18 @@ def create_server():
     # -- model-level: one loaded session --------------------------------
 
     @server.tool()
-    def open_model(path: str, dtype: str = "float32") -> Dict[str, Any]:
+    def open_model(
+        path: str,
+        dtype: str = "auto",
+        device: Optional[str] = None,
+        quantize: Optional[str] = None,
+    ) -> Dict[str, Any]:
         """Load a model into the session. This is the expensive call."""
         from .session import Session
 
-        session_box["session"] = Session.open(path, dtype=dtype)
+        session_box["session"] = Session.open(
+            path, dtype=dtype, device=device, quantize=quantize
+        )
         if current() is None:
             return NO_MODEL
         return current().state().__dict__

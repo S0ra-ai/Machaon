@@ -77,7 +77,7 @@ other tool is cheap.
 
 | tool | what it does |
 |---|---|
-| `open_model(path, dtype)` | load a model into the session |
+| `open_model(path, dtype, device, quantize)` | load a model into the session; `dtype=auto` follows the checkpoint |
 | `model_status()` | parameters, layers, edited tensors, budget usage |
 | `capture_baseline(neutral_prompts, corpus_texts)` | record reference distributions **before** editing |
 | `propose_edit(prompt, target, layer, solver, steps, max_rel_norm)` | solve an edit and report its cost without writing |

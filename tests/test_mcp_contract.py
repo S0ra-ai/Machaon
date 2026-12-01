@@ -10,6 +10,7 @@ import tempfile
 import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -106,6 +107,28 @@ class TestRegistration(unittest.TestCase):
         self.assertIn("no model is open", refusal["error"])
         refusal = server.tools["teach"]("The capital is -> Paris")
         self.assertIn("no model is open", refusal["error"])
+
+    def test_open_model_defaults_to_auto_and_forwards_the_device(self):
+        with FakeMCPModules():
+            server = build_server()
+        captured = {}
+
+        class FakeSession:
+            def state(self):
+                return types.SimpleNamespace(model="toy", device="mps:0")
+
+        def fake_open(path, **kwargs):
+            captured["path"] = path
+            captured.update(kwargs)
+            return FakeSession()
+
+        with mock.patch("machaon.session.Session.open", side_effect=fake_open):
+            result = server.tools["open_model"]("toy", device="mps")
+
+        self.assertEqual(captured["path"], "toy")
+        self.assertEqual(captured["dtype"], "auto")
+        self.assertEqual(captured["device"], "mps")
+        self.assertEqual(result["device"], "mps:0")
 
     def test_parse_intent_delegates(self):
         with FakeMCPModules():

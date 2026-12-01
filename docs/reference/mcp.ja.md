@@ -64,7 +64,7 @@ CLI/Web と同じ実行器と
 
 | ツール | 内容 |
 |---|---|
-| `open_model(path, dtype)` | モデルを session にロード |
+| `open_model(path, dtype, device, quantize)` | モデルを session にロード。`dtype=auto` はチェックポイントに従う |
 | `model_status()` | パラメータ、層数、編集済み tensor、予算使用 |
 | `capture_baseline(neutral_prompts, corpus_texts)` | **編集前**に参照分布を記録 |
 | `propose_edit(prompt, target, layer, solver, steps, max_rel_norm)` | 編集を解き、書き込まずにコストを報告 |

@@ -63,7 +63,7 @@ Header/evidence 도구는 `machaon.tools`에, `check_saved`는 `machaon.check`�
 
 | 도구 | 하는 일 |
 |---|---|
-| `open_model(path, dtype)` | 모델을 session에 로드 |
+| `open_model(path, dtype, device, quantize)` | 모델을 session에 로드. `dtype=auto`는 체크포인트를 따름 |
 | `model_status()` | 파라미터, 레이어, 편집된 tensor, 예산 사용 |
 | `capture_baseline(neutral_prompts, corpus_texts)` | **편집 전** 참조 분포 기록 |
 | `propose_edit(prompt, target, layer, solver, steps, max_rel_norm)` | 편집을 풀고 쓰지 않은 채 비용 보고 |

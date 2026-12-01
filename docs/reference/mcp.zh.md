@@ -68,7 +68,7 @@ Header/evidence 工具委托给 `machaon.tools` 中的普通函数；`check_save
 
 | 工具 | 作用 |
 |---|---|
-| `open_model(path, dtype)` | 把模型加载进 session |
+| `open_model(path, dtype, device, quantize)` | 把模型加载进 session；`dtype=auto` 跟随检查点 |
 | `model_status()` | 参数、层数、已编辑 tensor、预算使用 |
 | `capture_baseline(neutral_prompts, corpus_texts)` | **编辑前**记录参考分布 |
 | `propose_edit(prompt, target, layer, solver, steps, max_rel_norm)` | 求解编辑并报告代价，不写入 |
