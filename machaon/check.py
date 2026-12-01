@@ -41,6 +41,10 @@ def apply_margin_gate(
                 item["overall_passed"] = (
                     bool(item.get("passed")) and item["margin_passed"]
                 )
+                if item.get("passed") and not item["margin_passed"]:
+                    item["status"] = "margin_failed"
+                elif "status" not in item:
+                    item["status"] = "pass" if item.get("passed") else "fail"
                 if value is not None:
                     values.append(float(value))
     else:

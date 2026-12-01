@@ -67,7 +67,7 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 欠けても失敗します。`--no-margin-gate` は accuracy だけで報告します。ポリシー
 適用時は JSON に `min_margin`、`observed_min_margin`、`margin_passed`、
 `overall_passed` も含まれます。答えが再現しても余量ゲートに失敗した場合、
-`status` は `margin_failed` になります。
+`status` は `margin_failed` になります。事実リストの各行も同じ状態を持ちます。
 
 ## `fetch`
 

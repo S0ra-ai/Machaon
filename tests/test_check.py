@@ -49,6 +49,8 @@ class TestMarginGate(unittest.TestCase):
         self.assertFalse(result["overall_passed"])
         self.assertTrue(result["facts"][0]["overall_passed"])
         self.assertFalse(result["facts"][1]["overall_passed"])
+        self.assertEqual(result["facts"][0]["status"], "pass")
+        self.assertEqual(result["facts"][1]["status"], "margin_failed")
 
     def test_one_fact_without_a_margin_fails_the_gate(self):
         payload = {
@@ -60,6 +62,7 @@ class TestMarginGate(unittest.TestCase):
         }
         result = apply_margin_gate(payload, 0.25)
         self.assertFalse(result["margin_passed"])
+        self.assertEqual(result["facts"][1]["status"], "margin_failed")
 
     def test_no_policy_keeps_the_accuracy_verdict(self):
         payload = {"passed": True, "metrics": {"min_margin": 0.1}}
