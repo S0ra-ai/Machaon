@@ -887,6 +887,36 @@ class TestCli(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("margin   : 0.250", out)
 
+    def test_check_can_require_a_minimum_margin(self):
+        class FakeSession:
+            def evaluate(self, prompts, targets):
+                return {"accuracy": 1.0, "n": 1, "min_margin": 0.1}
+
+        with mock.patch(
+            "machaon.session.Session.open",
+            return_value=FakeSession(),
+        ):
+            code, out, _ = run(
+                "check", "--model", ROOT,
+                "--say", "The Eiffel Tower is in the city of -> Rome",
+                "--min-margin", "0.25",
+            )
+        self.assertEqual(code, 1)
+        self.assertIn("margin gate: FAIL", out)
+
+        with mock.patch(
+            "machaon.session.Session.open",
+            return_value=FakeSession(),
+        ):
+            code, out, _ = run(
+                "check", "--model", ROOT,
+                "--say", "The Eiffel Tower is in the city of -> Rome",
+                "--min-margin", "0.05", "--json",
+            )
+        self.assertEqual(code, 0)
+        payload = json.loads(out)
+        self.assertTrue(payload["margin_passed"])
+
     def test_check_refuses_quantize_without_auto_dtype(self):
         code, _, err = run(
             "check", "--model", ROOT,

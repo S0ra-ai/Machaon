@@ -1064,6 +1064,8 @@ def _cmd_check(args) -> int:
         return _error("use --facts or --say/--prompt/--answer, not both")
     if args.quantize is not None and args.dtype != "auto":
         return _error("--quantize requires --dtype auto")
+    if args.min_margin is not None and args.min_margin < 0:
+        return _error("--min-margin must be non-negative")
     try:
         if args.facts:
             payload = check_facts(
@@ -1088,10 +1090,32 @@ def _cmd_check(args) -> int:
     except (OSError, RuntimeError, TypeError, ValueError, IntentError) as exc:
         return _error(str(exc))
     passed = bool(payload["passed"])
+    margin_values = []
+    if "facts" in payload:
+        for item in payload["facts"]:
+            value = (item.get("metrics") or {}).get("min_margin")
+            if value is not None:
+                margin_values.append(float(value))
+    else:
+        value = (payload.get("metrics") or {}).get("min_margin")
+        if value is not None:
+            margin_values.append(float(value))
+    margin_gate = None
+    if args.min_margin is not None:
+        required = float(args.min_margin)
+        expected = len(payload.get("facts", ())) if "facts" in payload else 1
+        margin_gate = (
+            len(margin_values) == expected
+            and all(value >= required for value in margin_values)
+        )
+        payload["min_margin"] = required
+        payload["margin_passed"] = margin_gate
+    overall = passed and margin_gate is not False
+    payload["overall_passed"] = overall
     if args.json:
         print(json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True))
     elif "facts" in payload:
-        print("PASS" if passed else "FAIL")
+        print("PASS" if overall else "FAIL")
         print("model    : %s" % payload["model"])
         for item in payload["facts"]:
             print("%3d %-5s %.3f  %s -> %s" % (
@@ -1102,7 +1126,7 @@ def _cmd_check(args) -> int:
                 item["answer_text"],
             ))
     else:
-        print("PASS" if passed else "FAIL")
+        print("PASS" if overall else "FAIL")
         print("model    : %s" % payload["model"])
         print("prompt   : %s" % payload["prompt"])
         print("answer   : %s" % payload["answer_text"])
@@ -1110,7 +1134,11 @@ def _cmd_check(args) -> int:
         margin = (payload.get("metrics") or {}).get("min_margin")
         if margin is not None:
             print("margin   : %.3f" % float(margin))
-    return 0 if passed else 1
+    if margin_gate is not None and not args.json:
+        print("margin gate: %s (>= %.3f)" % (
+            "PASS" if margin_gate else "FAIL", float(args.min_margin)
+        ))
+    return 0 if overall else 1
 
 
 def _print_program_plan(program) -> None:
@@ -1812,6 +1840,10 @@ def main(argv=None) -> int:
     p_check.add_argument("--prompt", default=None, help="prompt text (alternative to --say)")
     p_check.add_argument("--answer", default=None, help="expected continuation")
     p_check.add_argument("--facts", default=None, help="text, JSON or JSONL fact list")
+    p_check.add_argument(
+        "--min-margin", type=float, default=None,
+        help="require every checked fact to keep this target-logit margin",
+    )
     p_check.add_argument(
         "--dtype", choices=("auto", "float32", "float16", "bfloat16"),
         default="auto",

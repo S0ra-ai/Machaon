@@ -8,6 +8,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `machaon check --min-margin 0.25` turns the saved target-logit margin into a
+  hard gate; a missing margin also fails, matching the fail-closed rule.
 - MCP `save_checkpoint(out_dir)` persists an edited session to a new
   checkpoint, so an agent can complete the teach → save → check loop without
   switching to the CLI or Web console. The tool surface is now 29.
