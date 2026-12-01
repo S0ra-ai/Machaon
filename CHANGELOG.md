@@ -267,6 +267,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `machaon check` now defaults to the same 0.25 saved-byte margin policy as
+  teaching and the Web/MCP check surfaces. `--no-margin-gate` keeps the
+  accuracy-only verdict, and `--min-margin` changes the policy.
 - The Web fact-check card and MCP `check_saved` now apply the same 0.25
   saved-byte margin policy as teaching: a saved answer that reproduces below
   the policy reports `overall_passed: false`. `check_saved(min_margin=0)`

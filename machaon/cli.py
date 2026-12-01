@@ -1104,6 +1104,11 @@ def _cmd_check(args) -> int:
         return _error("--quantize requires --dtype auto")
     if args.min_margin is not None and args.min_margin < 0:
         return _error("--min-margin must be non-negative")
+    if args.no_margin_gate and args.min_margin is not None:
+        return _error("use --min-margin or --no-margin-gate, not both")
+    policy = None if args.no_margin_gate else (
+        args.min_margin if args.min_margin is not None else 0.25
+    )
     try:
         if args.facts:
             payload = check_facts(
@@ -1112,7 +1117,7 @@ def _cmd_check(args) -> int:
                 dtype=args.dtype,
                 device=args.device,
                 quantize=args.quantize,
-                min_margin=args.min_margin,
+                min_margin=policy,
             )
         else:
             payload = check_checkpoint(
@@ -1123,7 +1128,7 @@ def _cmd_check(args) -> int:
                 dtype=args.dtype,
                 device=args.device,
                 quantize=args.quantize,
-                min_margin=args.min_margin,
+                min_margin=policy,
             )
     except ImportError as exc:
         return _error(_runtime_hint(exc))
@@ -1131,7 +1136,7 @@ def _cmd_check(args) -> int:
         return _error(str(exc))
     passed = bool(payload["passed"])
     margin_gate = (
-        payload.get("margin_passed") if args.min_margin is not None else None
+        payload.get("margin_passed") if policy is not None else None
     )
     overall = bool(payload.get("overall_passed", passed))
     if args.json:
@@ -1158,7 +1163,7 @@ def _cmd_check(args) -> int:
             print("margin   : %.3f" % float(margin))
     if margin_gate is not None and not args.json:
         print("margin gate: %s (>= %.3f)" % (
-            "PASS" if margin_gate else "FAIL", float(args.min_margin)
+            "PASS" if margin_gate else "FAIL", float(policy)
         ))
     return 0 if overall else 1
 
@@ -1875,7 +1880,12 @@ def main(argv=None) -> int:
     p_check.add_argument("--facts", default=None, help="text, JSON or JSONL fact list")
     p_check.add_argument(
         "--min-margin", type=float, default=None,
-        help="require every checked fact to keep this target-logit margin",
+        help="require every checked fact to keep this target-logit margin "
+             "(default: 0.25)",
+    )
+    p_check.add_argument(
+        "--no-margin-gate", action="store_true",
+        help="report accuracy only, without the default 0.25 margin gate",
     )
     p_check.add_argument(
         "--dtype", choices=("auto", "float32", "float16", "bfloat16"),

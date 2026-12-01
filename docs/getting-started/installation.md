@@ -41,7 +41,7 @@ lint. It needs no network and no GPU.
 Expected tail:
 
 ```
-Ran 630 tests ...
+Ran 631 tests ...
 ALL CHECKS PASSED
 ```
 

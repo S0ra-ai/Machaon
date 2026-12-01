@@ -46,7 +46,8 @@ Pass `--no-verify-saved` to skip that second load.
 Reloads a saved checkpoint and evaluates one prompt/answer pair without editing
 anything. It tries the answer with and without the continuation space, reports
 the variant that matches the model's next-token prediction, and exits 0 only
-when the target token is reproduced.
+when the target token is reproduced and the target-logit margin meets the
+default 0.25 policy.
 
 ```bash
 machaon check --model ./models/qwen-first \
@@ -62,8 +63,9 @@ requires `--dtype auto`. The JSON output includes `passed`, `accuracy`,
 the target-logit `margin` when it is available.
 `--facts` loads the list once and checks every entry, exiting 1 if any fact
 fails. `--min-margin 0.25` also requires every saved fact to keep at least that
-target-logit margin; missing margins fail the gate. With a policy the JSON adds
-`min_margin`, `observed_min_margin`, `margin_passed` and `overall_passed`.
+target-logit margin; missing margins fail the gate. `--no-margin-gate` reports
+accuracy alone. The JSON adds `min_margin`, `observed_min_margin`,
+`margin_passed` and `overall_passed` when a policy applies.
 
 ## `fetch`
 

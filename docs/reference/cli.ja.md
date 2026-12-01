@@ -47,7 +47,8 @@ summary と `verified:` 行が `PASS`/`FAIL` を示し、保存後に答えら�
 
 保存済みチェックポイントを再読み込みし、重みを変更せずに 1 組の prompt/answer
 だけを再検証します。回答の前後スペース両方を試し、モデルの next-token 予測に
-一致する版を報告します。目標 token が再現したときだけ終了コード 0 です。
+一致する版を報告します。目標 token が再現し、目標 logit 余量が既定の 0.25
+ポリシーを満たすときだけ終了コード 0 です。
 
 ```bash
 machaon check --model ./models/qwen-first \
@@ -62,8 +63,9 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 元の metrics を含み、通常出力は `PASS` / `FAIL` です。`--facts` は
 チェックポイントを一度だけ読み、各事実を検証します。1 つでも失敗すると終了コード 1 です。
 `--min-margin 0.25` は全事実に 0.25 以上の目標 logit 余量も要求し、余量が
-欠けても失敗します。ポリシー指定時は JSON に `min_margin`、
-`observed_min_margin`、`margin_passed`、`overall_passed` も含まれます。
+欠けても失敗します。`--no-margin-gate` は accuracy だけで報告します。ポリシー
+適用時は JSON に `min_margin`、`observed_min_margin`、`margin_passed`、
+`overall_passed` も含まれます。
 
 ## `fetch`
 

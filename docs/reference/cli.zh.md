@@ -44,7 +44,7 @@ machaon first --program-out ./first.machaon
 
 重新加载已保存检查点，并只复验一对 prompt/answer，不修改任何权重。它会尝试
 带前导空格和不带前导空格的回答变体，报告与模型 next-token 预测匹配的版本；
-只有目标 token 复现时才退出 0。
+只有目标 token 复现且目标 logit 余量满足默认 0.25 策略时才退出 0。
 
 ```bash
 machaon check --model ./models/qwen-first \
@@ -59,8 +59,8 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 JSON 输出包含 `passed`、`accuracy`、`answer_text` 和原始 metrics，人类可读
 输出为 `PASS` 或 `FAIL`。`--facts` 只加载一次检查点并逐条复验；任一事实失败时
 退出码为 1。`--min-margin 0.25` 还要求每条保存事实保留至少 0.25 的目标 logit
-余量；余量缺失同样失败。带策略时 JSON 还会输出 `min_margin`、
-`observed_min_margin`、`margin_passed` 和 `overall_passed`。
+余量；余量缺失同样失败。`--no-margin-gate` 只按准确率报告。带策略时 JSON 还会
+输出 `min_margin`、`observed_min_margin`、`margin_passed` 和 `overall_passed`。
 
 ## `fetch`
 

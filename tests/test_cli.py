@@ -932,6 +932,7 @@ class TestCli(unittest.TestCase):
             code, out, _ = run(
                 "check", "--model", ROOT,
                 "--say", "The Eiffel Tower is in the city of -> Rome",
+                "--no-margin-gate",
             )
         self.assertEqual(code, 0)
         self.assertIn("PASS", out)
@@ -998,6 +999,36 @@ class TestCli(unittest.TestCase):
         payload = json.loads(out)
         self.assertTrue(payload["margin_passed"])
 
+    def test_check_defaults_to_the_margin_policy(self):
+        class FakeSession:
+            def evaluate(self, prompts, targets):
+                return {"accuracy": 1.0, "n": 1, "min_margin": 0.1}
+
+        with mock.patch(
+            "machaon.session.Session.open",
+            return_value=FakeSession(),
+        ):
+            code, out, _ = run(
+                "check", "--model", ROOT,
+                "--say", "The Eiffel Tower is in the city of -> Rome",
+            )
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL", out)
+        self.assertIn("margin gate: FAIL (>= 0.250)", out)
+
+        with mock.patch(
+            "machaon.session.Session.open",
+            return_value=FakeSession(),
+        ):
+            code, out, _ = run(
+                "check", "--model", ROOT,
+                "--say", "The Eiffel Tower is in the city of -> Rome",
+                "--no-margin-gate",
+            )
+        self.assertEqual(code, 0)
+        self.assertIn("PASS", out)
+        self.assertNotIn("margin gate", out)
+
     def test_check_refuses_quantize_without_auto_dtype(self):
         code, _, err = run(
             "check", "--model", ROOT,
@@ -1022,7 +1053,8 @@ class TestCli(unittest.TestCase):
                 return_value=FakeSession(),
             ):
                 code, out, _ = run(
-                    "check", "--model", ROOT, "--facts", path, "--json"
+                    "check", "--model", ROOT, "--facts", path, "--json",
+                    "--no-margin-gate",
                 )
         finally:
             os.unlink(path)

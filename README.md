@@ -12,7 +12,7 @@
 [![docs](https://img.shields.io/badge/docs-live-8A2BE2)](https://s0ra-ai.github.io/Machaon/)
 ![python](https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB?logo=python&logoColor=white)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
-![tests](https://img.shields.io/badge/tests-630-2ea44f)
+![tests](https://img.shields.io/badge/tests-631-2ea44f)
 ![coverage](https://img.shields.io/badge/coverage-78%25-2ea44f)
 ![status](https://img.shields.io/badge/status-alpha-orange)
 
@@ -71,9 +71,10 @@ checkpoint above it, and a different device can shift the last few logit bits
 without turning a pass into a tie.
 
 `machaon check` reloads a saved checkpoint and verifies one prompt/answer pair
-without editing it. It exits 0 only when the target token is reproduced, so a
-saved edit can be asserted in a script or CI job; `--facts` checks a whole fact
-list against the same checkpoint.
+without editing it. It exits 0 only when the target token is reproduced and the
+saved margin meets the default 0.25 policy, so a saved edit can be asserted in
+a script or CI job; `--no-margin-gate` reports accuracy alone, and `--facts`
+checks a whole fact list against the same checkpoint.
 
 `machaon intent "..."` shows the same parse without loading a model. The
 language is deliberately small: arrows and labelled blocks are exact, while

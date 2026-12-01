@@ -46,7 +46,8 @@ machaon first --program-out ./first.machaon
 
 저장된 체크포인트를 다시 읽고 가중치를 바꾸지 않은 채 prompt/answer 한 쌍만
 재검증합니다. 답변의 앞 공백 유무를 모두 시도해 모델의 next-token 예측과 맞는
-버전을 보고하며, 목표 token이 재현될 때만 종료 코드 0입니다.
+버전을 보고하며, 목표 token이 재현되고 목표 logit 여유가 기본 0.25 정책을
+충족할 때만 종료 코드 0입니다.
 
 ```bash
 machaon check --model ./models/qwen-first \
@@ -61,8 +62,9 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 원본 metrics를 포함하며, 사람이 읽는 출력은 `PASS` / `FAIL`입니다. `--facts`는
 체크포인트를 한 번만 읽고 각 사실을 검사하며, 하나라도 실패하면 종료 코드 1입니다.
 `--min-margin 0.25`는 모든 사실에 0.25 이상의 목표 logit 여유를 요구하며,
-여유가 없어도 실패합니다. 정책을 지정하면 JSON에 `min_margin`,
-`observed_min_margin`, `margin_passed`, `overall_passed`도 포함됩니다.
+여유가 없어도 실패합니다. `--no-margin-gate`는 정확도만 보고합니다. 정책이
+적용되면 JSON에 `min_margin`, `observed_min_margin`, `margin_passed`,
+`overall_passed`도 포함됩니다.
 
 ## `fetch`
 
