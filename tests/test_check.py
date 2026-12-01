@@ -45,6 +45,8 @@ class TestMarginGate(unittest.TestCase):
         result = apply_margin_gate(payload, 0.25)
         self.assertFalse(result["margin_passed"])
         self.assertFalse(result["overall_passed"])
+        self.assertTrue(result["facts"][0]["overall_passed"])
+        self.assertFalse(result["facts"][1]["overall_passed"])
 
     def test_one_fact_without_a_margin_fails_the_gate(self):
         payload = {

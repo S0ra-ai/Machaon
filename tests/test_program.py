@@ -377,6 +377,8 @@ class TestRunProgram(unittest.TestCase):
         self.assertEqual(result.status, "margin_failed")
         self.assertIn("below the required", result.summary)
         self.assertFalse(result.verification["margin_passed"])
+        self.assertFalse(result.verification["facts"][0]["overall_passed"])
+        self.assertFalse(result.verification["facts"][0]["margin_passed"])
         report = json.loads(
             (root / "models/lesson/program-report.json").read_text()
         )

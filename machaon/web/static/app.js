@@ -657,14 +657,17 @@
       : (program.model_exists === false ? "not downloaded" : "ready");
     const rows = facts.map((fact, index) => {
       const check = byIndex[index + 1];
-      const ok = check ? !!check.passed : true;
+      const ok = check
+        ? (check.overall_passed !== undefined
+          ? !!check.overall_passed : !!check.passed)
+        : true;
       return '<div class="teach-step ' + (ok ? "ok" : "bad") + '">' +
         '<div class="teach-step-head"><span class="check-chip ' +
         (ok ? "ok" : "bad") + '">' + (index + 1) + "</span><strong>" +
         escapeHtml(fact.prompt || "") + " → " +
         escapeHtml((check && (check.answer_text || check.answer)) || fact.answer || "") +
         '</strong><span class="tiny">' +
-        escapeHtml(check ? (check.passed ? t("check.pass") : t("check.fail"))
+        escapeHtml(check ? (ok ? t("check.pass") : t("check.fail"))
           : (fact.confidence || "high")) +
         "</span></div></div>";
     }).join("");
@@ -696,7 +699,13 @@
       });
     });
     const verificationLine = verification
-      ? (verification.passed ? t("program.verified") : t("program.verifyFailed"))
+      ? (verification.margin_passed === false
+        ? t("program.marginFailed", {
+          margin: fmt(verification.min_margin),
+          policy: fmt(verification.margin_required),
+        })
+        : (verification.passed
+          ? t("program.verified") : t("program.verifyFailed")))
       : (program.verify ? t("program.verifyNotRun") : t("program.verifyOff"));
     let preflightLine = "";
     if (preflight) {

@@ -110,7 +110,9 @@ The **Weight program** disclosure accepts the same `.machaon` text or JSON as
 `machaon program`. **Check** calls `/api/program/plan` and resolves paths, facts,
 budget, device and output without loading a model. **Run** executes the chain as
 a background job, writes `<output>/program-report.json`, reloads the saved
-checkpoint and verifies every fact before accepting the run.
+checkpoint and verifies every fact before accepting the run. The verification
+cell shows the saved margin against the policy, and a fact below it is red, so
+a `margin_failed` run never looks all-green.
 
 **More** contains the program folder and report path, current-checkpoint
 prefill, local `.machaon` import, SmolLM2 / two-fact / bilingual-Qwen templates,

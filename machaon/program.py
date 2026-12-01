@@ -1282,6 +1282,17 @@ def run_program(
             saved_margin is not None
             and saved_margin >= float(program.min_margin)
         )
+        for fact in verification.get("facts", []) or []:
+            if not isinstance(fact, Mapping):
+                continue
+            value = (fact.get("metrics") or {}).get("min_margin")
+            fact["margin_passed"] = (
+                value is not None
+                and float(value) >= float(program.min_margin)
+            )
+            fact["overall_passed"] = (
+                bool(fact.get("passed")) and fact["margin_passed"]
+            )
         margin_ok = bool(verification["margin_passed"])
     if run_ok and do_verify and verification is None:
         status = "verification_skipped"

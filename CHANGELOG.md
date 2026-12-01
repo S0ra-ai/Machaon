@@ -323,6 +323,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The Web program-run card now marks a fact below the program margin red and
+  shows `margin X < Y` in the verification cell, instead of a green row next to
+  `margin_failed`.
 - `machaon program` now prints the saved margin and the margin gate after
   verification, so a `margin_failed` run says which policy it missed.
 - `machaon check --facts` now prints each fact's margin and marks the exact row

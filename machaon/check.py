@@ -34,6 +34,12 @@ def apply_margin_gate(
         for item in facts:
             if isinstance(item, dict):
                 value = (item.get("metrics") or {}).get("min_margin")
+                item["margin_passed"] = (
+                    value is not None and float(value) >= required
+                )
+                item["overall_passed"] = (
+                    bool(item.get("passed")) and item["margin_passed"]
+                )
                 if value is not None:
                     values.append(float(value))
     else:

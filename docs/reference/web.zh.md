@@ -82,6 +82,8 @@ The Eiffel Tower is in the city of -> Rome
 **检查** 调用 `/api/program/plan`，在不加载模型的情况下解析路径、事实、预算、
 设备和输出。**运行** 以后台任务执行整条链，写出
 `<output>/program-report.json`，重新加载保存的检查点并验证每条事实后才接受。
+复验单元格会显示保存余量与策略，低于策略的事实行标红，`margin_failed`
+的运行不会看起来全绿。
 
 **更多** 包含程序目录和报告路径、从当前检查点预填、本地 `.machaon` 导入、
 SmolLM2 / 两个事实 / 双语 Qwen 模板、最近程序和运行、事实列表生成器以及报告验证。
