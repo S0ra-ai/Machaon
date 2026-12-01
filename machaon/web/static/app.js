@@ -8,6 +8,7 @@
   const LAST_CHECKPOINT_KEY = "machaon-last-checkpoint";
   const PROGRAM_HISTORY_KEY = "machaon-program-history";
   const PROGRAM_RUNS_KEY = "machaon-program-runs";
+  const MIN_MARGIN = 0.25;
   const state = {
     token: "",
     locale: "en",
@@ -544,6 +545,10 @@
           "</span></div>" +
           '<p class="teach-step-meta mono">' +
           escapeHtml(t("check.accuracy")) + " " + escapeHtml(fmt(item.accuracy)) +
+          (item.metrics && item.metrics.min_margin !== undefined
+            ? " · " + escapeHtml(t("check.margin")) + " " +
+              escapeHtml(fmt(item.metrics.min_margin))
+            : "") +
           "</p></div>";
       }).join("");
       card.innerHTML =
@@ -566,6 +571,10 @@
       escapeHtml(result.prompt || "—") + "</strong></span>" +
       "<span>" + escapeHtml(t("check.answer")) + "<br><strong>" +
       escapeHtml(result.answer_text || result.answer || "—") + "</strong></span>" +
+      (result.metrics && result.metrics.min_margin !== undefined
+        ? "<span>" + escapeHtml(t("check.margin")) + "<br><strong>" +
+          escapeHtml(fmt(result.metrics.min_margin)) + "</strong></span>"
+        : "") +
       "</div>" +
       '<p class="mono tiny">' + escapeHtml(result.model || "") + "</p>";
   }
@@ -1676,10 +1685,19 @@
         const answer = String(verifiedAnswer || "").trim();
         const accuracy = Number(result && result.metrics ? result.metrics.accuracy : 0);
         const verified = Number.isFinite(accuracy) && accuracy >= 1;
+        const rawMargin = result && result.metrics
+          ? result.metrics.min_margin : undefined;
+        const margin = Number.isFinite(Number(rawMargin))
+          ? Number(rawMargin) : null;
+        const statusKey = !verified
+          ? "firstEdit.verifyFailed"
+          : margin !== null && margin < MIN_MARGIN
+            ? "firstEdit.verifiedLowMargin"
+            : "firstEdit.verified";
         firstEditAnother(
-          verified ? "firstEdit.verified" : "firstEdit.verifyFailed",
-          { answer },
-          verified ? "ok" : "err"
+          statusKey,
+          { answer, margin: margin === null ? "—" : fmt(margin) },
+          verified && (margin === null || margin >= MIN_MARGIN) ? "ok" : "err"
         );
       }
     } else if (kind === "teach_many") {

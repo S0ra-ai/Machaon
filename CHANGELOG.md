@@ -265,6 +265,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The Web fact-check card shows the target-logit margin, and FIRST EDIT keeps a
+  saved answer non-green when it reproduces below the 0.25 margin policy.
 - `machaon check` and the saved-byte verification lines now print the target-logit
   margin when available, so a fragile pass is visible before deployment.
 - `machaon program-verify --check-model` reports the smallest saved-byte margin

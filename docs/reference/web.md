@@ -67,7 +67,9 @@ budget, panel and KL evidence as the CLI. A rejected edit is rolled back.
 
 After an apply, the output field and **Save** action appear. Saving writes a new
 checkpoint; **Open saved** closes the edited session, opens the saved bytes and
-rechecks the taught answer before clearing the sentence for another fact. A
+rechecks the taught answer before clearing the sentence for another fact. If
+the answer works but its target-logit margin is below 0.25, the card says so
+and keeps the status non-green; the fact-check card also shows that margin. A
 session that is already open can be taught directly from the same card; starter
 and device selectors disappear when they no longer affect the run.
 

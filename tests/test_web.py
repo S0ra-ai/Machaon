@@ -1170,6 +1170,8 @@ class TestWebApp(unittest.TestCase):
         self.assertIn('"firstEdit.verifying"', locales.text)
         self.assertIn('"firstEdit.verified"', locales.text)
         self.assertIn('"firstEdit.verifyFailed"', locales.text)
+        self.assertIn('"firstEdit.verifiedLowMargin"', locales.text)
+        self.assertIn('"check.margin"', locales.text)
         self.assertIn('"teachMany.stepLayer"', locales.text)
         self.assertIn('"check.summary"', locales.text)
         self.assertIn('"program.summary"', locales.text)
@@ -1179,6 +1181,7 @@ class TestWebApp(unittest.TestCase):
         self.assertIn('"program.failedChecks"', locales.text)
         self.assertIn('"program.verifyReport"', locales.text)
         self.assertIn('"program.integrityValid"', locales.text)
+        self.assertIn("firstEdit.verifiedLowMargin", app.text)
 
     def test_force_close_rolls_back_an_edited_session(self):
         opened = self.client.post(
