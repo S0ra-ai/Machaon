@@ -566,6 +566,8 @@ def _cmd_first(args) -> int:
                 ["the edit is in memory only; rerun without --no-save to persist it"]
             )
         artifacts = {"output": result.final} if result.final else {}
+        if result.verification is not None:
+            artifacts["verification"] = result.verification
         _print_teach(
             teach,
             {"confidence": "high", "source": "intent"},
@@ -594,31 +596,6 @@ def _cmd_first(args) -> int:
                 print("               " + line)
         if result.model_fetched:
             print("download   : %s" % result.model)
-        if result.verification is not None:
-            facts = result.verification.get("facts", [])
-            passed = sum(1 for item in facts if item.get("passed"))
-            verified_ok = bool(result.verification.get("passed")) and bool(
-                result.verification.get("margin_passed", True)
-            )
-            print("verified   : %s (%d/%d saved facts)" % (
-                "PASS" if verified_ok else "FAIL",
-                passed,
-                len(facts),
-            ))
-            if result.verification.get("error"):
-                print("verify err : %s" % result.verification["error"])
-            margins = [
-                item.get("metrics", {}).get("min_margin")
-                for item in facts
-            ]
-            margins = [float(value) for value in margins if value is not None]
-            if margins:
-                required = result.verification.get("margin_required")
-                print("verified margin: %.3f (min over saved facts%s)" % (
-                    min(margins),
-                    "" if required is None
-                    else ", required %.3f" % float(required),
-                ))
         if program_target is not None:
             print("program    : %s" % program_target)
     return 0 if result.accepted else 1

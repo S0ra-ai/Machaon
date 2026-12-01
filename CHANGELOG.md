@@ -267,6 +267,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `machaon first` prints the saved-byte verification before the next-step
+  hint and share command, so the share suggestion follows a verified result.
 - `verify_program_report` now returns `model_check.margin_passed`,
   `model_check.overall_passed` and a top-level `verification_passed`, so an
   agent can read one field instead of combining `valid`, `accepted` and
