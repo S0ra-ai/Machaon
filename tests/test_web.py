@@ -724,6 +724,45 @@ class TestWebApp(unittest.TestCase):
         self.assertEqual(job["status"], "error")
         self.assertIn("program hash does not match", job["error"])
 
+    def test_program_report_verification_forwards_a_device(self):
+        from machaon.program import parse_program, write_program_report
+
+        program = parse_program(
+            "model: ./base\noutput: ./edited\n"
+            "teach: The capital of France is -> Paris\n",
+            source="lesson.machaon",
+            base_dir=str(self.root),
+        )
+        report_path = self.root / "program-report.json"
+        write_program_report(report_path, {
+            "format": "machaon.program/1",
+            "program": program.to_dict(),
+            "run": {"status": "no_edits", "final": None},
+            "verification": {"passed": True, "facts": []},
+            "status": "no_edits",
+            "accepted": True,
+            "summary": "already true",
+        })
+        with mock.patch(
+            "machaon.program.verify_program_report",
+            return_value={"valid": True, "model_check": {}},
+        ) as verify:
+            response = self.client.post(
+                "/api/program/verify",
+                headers=self.headers,
+                json={
+                    "report": report_path.read_text(encoding="utf-8"),
+                    "check_model": True,
+                    "checkpoint": str(self.root),
+                    "device": "cpu",
+                },
+            )
+            job = _wait_for_job(
+                self.client, response.json()["job"], self.headers
+            )
+        self.assertEqual(job["status"], "done")
+        self.assertEqual(verify.call_args.kwargs["device"], "cpu")
+
     def test_fetch_starter_downloads_below_an_allowed_root(self):
         dest = self.root / "Smol"
         response = self.client.post(

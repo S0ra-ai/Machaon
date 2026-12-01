@@ -2014,7 +2014,11 @@
       report: text,
       check_model: checkModel,
     };
-    if (currentCheckpoint) body.checkpoint = currentCheckpoint;
+    if (currentCheckpoint) {
+      body.checkpoint = currentCheckpoint;
+      const device = ($("#device").value || "").trim();
+      if (device) body.device = device;
+    }
     const current = el.programText.value.trim();
     if (el.programVerifyMatch && el.programVerifyMatch.checked && current) {
       body.program = el.programText.value;

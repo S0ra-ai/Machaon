@@ -120,10 +120,11 @@ recent programs and runs, the fact-list generator, and report verification.
 **Verify report** checks the report's SHA-256 and structure; **Verify + model**
 also reloads the checkpoint and re-runs the facts. A live margin below the
 program's `min_margin` policy turns the badge red and adds a warning under the
-result. Optional
-checkboxes require the current editor program to match or use the selected
-checkpoint instead of the recorded path. Relative paths and all browser file
-access use the same allowlist as every other console operation.
+result. Optional checkboxes require the current editor program to match or use
+the selected checkpoint instead of the recorded path; the selected-checkpoint
+option also carries the current session device, so a report recorded on another
+device can be rechecked. Relative paths and all browser file access use the
+same allowlist as every other console operation.
 
 ### Results
 

@@ -722,6 +722,7 @@ class WebService:
         program_text: Optional[str] = None,
         check_model: bool = False,
         checkpoint: Optional[str] = None,
+        device: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Verify a pasted report without trusting paths outside the allowlist."""
         from ..program import (
@@ -759,7 +760,7 @@ class WebService:
                 program_report_checkpoint(document)
             )
         result = verify_program_report(
-            document, check_model=check_model, checkpoint=target
+            document, check_model=check_model, checkpoint=target, device=device
         )
         if program_text is not None and str(program_text).strip():
             result["program_hash_matches"] = True

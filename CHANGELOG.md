@@ -11,6 +11,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - `program-verify --check-model --device cpu` (and the MCP `device` argument)
   overrides the device recorded in a report, so a CUDA/MPS report can be
   rechecked on another machine.
+- The Web report verifier can carry the current session device when
+  **use selected checkpoint** is enabled.
 - RESULTS R10 records the same Qwen2.5-0.5B edit on Apple M5 CPU and MPS:
   MPS is 2.9× faster end-to-end, 4.5× faster in the edit phase, and peaks at
   47% of the CPU RSS. CUDA remains open on the roadmap.

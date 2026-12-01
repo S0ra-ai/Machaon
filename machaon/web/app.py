@@ -145,6 +145,7 @@ class ProgramVerifyRequest(BaseModel):
     program: Optional[str] = Field(default=None, max_length=200_000)
     check_model: bool = False
     checkpoint: Optional[str] = Field(default=None, max_length=4000)
+    device: Optional[str] = Field(default=None, max_length=32)
 
 
 class ProgramNewRequest(BaseModel):
@@ -550,6 +551,7 @@ def create_app(
                 program_text=body.program,
                 check_model=body.check_model,
                 checkpoint=body.checkpoint,
+                device=body.device,
             ),
         )
 
