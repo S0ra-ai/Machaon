@@ -1635,6 +1635,8 @@ def _cmd_doctor(args) -> int:
                 "torch",
                 "transformers",
                 "safetensors",
+                "optimum-quanto",
+                "ninja",
                 "pyarrow",
                 "mcp",
             )
