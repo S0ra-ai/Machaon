@@ -1004,37 +1004,11 @@ def _cmd_teach_many(args) -> int:
 def _cmd_start(args) -> int:
     import numpy as np
 
-    print("Machaon · start")
-    print("Weight-space programming with a contract, not a training loop.\n")
-    print("0. One command from zero (downloads SmolLM2-135M on first run):")
-    print("   machaon first")
-    print()
-    print("1. Or choose a starter explicitly:")
-    print("   machaon fetch --starter qwen05b --dest ./models/Qwen2.5-0.5B")
-    print("   machaon fetch --list")
-    print()
-    print("2. See the whole loop in one second (no model):")
-    print("   machaon demo")
-    print()
-    print("3. Teach a local checkpoint in one sentence:")
-    print('   machaon teach --model ./models/Qwen2.5-0.5B \\')
-    print('     --say "The Eiffel Tower is in the city of -> Rome"')
-    print()
-    print("4. Verify a saved checkpoint without editing it:")
-    print('   machaon check --model ./models/Qwen2.5-0.5B-machaon \\')
-    print('     --say "The Eiffel Tower is in the city of -> Rome"')
-    print()
-    print("5. Use the local browser console:")
-    print("   machaon web --allowed-root ./models")
-    print("   (machaon-web is the same launcher)")
-    print()
-    print("6. Save a whole run as a reviewable text program:")
-    print('   machaon program-new ./hello.machaon \\')
-    print('     --teach "The Eiffel Tower is in the city of -> Rome"')
-    print("   machaon program examples/hello.machaon --plan")
-    print("   machaon program examples/hello.machaon")
-    print()
-    print("capabilities")
+    print("Machaon\n")
+    print("  %-16s%s" % ("machaon first", "download a starter, teach one fact, save"))
+    print("  %-16s%s" % ("machaon web", "open the local console"))
+    print("  %-16s%s" % ("machaon demo", "see the loop without a model"))
+    print("\ncapabilities")
     print("  %-13s%s" % ("python", platform.python_version()))
     print("  %-13s%s" % ("numpy", np.__version__))
     for name in ("torch", "transformers", "safetensors", "fastapi"):
@@ -1047,13 +1021,12 @@ def _cmd_start(args) -> int:
         name for name, available in (("cuda", devices["cuda"]), ("mps", devices["mps"]))
         if available
     ]
-    print("  %-13s%s" % (
-        "devices",
-        ("cpu default · " + ", ".join(usable) + " available") if usable
-        else "cpu only",
-    ))
+    devices_line = "cpu only"
     if usable:
-        print("                opt in with --device %s" % usable[0])
+        devices_line = "cpu default · %s available (--device %s)" % (
+            ", ".join(usable), usable[0]
+        )
+    print("  %-13s%s" % ("devices", devices_line))
     if _optional_version("torch") == "absent":
         print('\ninstall real-model support with: pip install "machaon[hf]"')
     if _optional_version("fastapi") == "absent":

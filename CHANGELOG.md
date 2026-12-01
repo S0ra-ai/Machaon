@@ -267,6 +267,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `machaon start` now prints three entry points (`first`, `web`, `demo`) and
+  the capability block, instead of a six-step walkthrough.
 - `machaon check` now defaults to the same 0.25 saved-byte margin policy as
   teaching and the Web/MCP check surfaces. `--no-margin-gate` keeps the
   accuracy-only verdict, and `--min-margin` changes the policy.
