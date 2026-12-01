@@ -471,6 +471,7 @@ class TestWebApp(unittest.TestCase):
         job = _wait_for_job(self.client, response.json()["job"], self.headers)
         self.assertEqual(job["status"], "done")
         self.assertTrue(job["result"]["passed"])
+        self.assertEqual(job["result"]["device"], "cpu")
         self.assertEqual(job["result"]["dtype"], "float32")
         self.assertEqual(job["result"]["accuracy"], 1.0)
         self.assertEqual(job["result"]["answer_text"], " Paris")

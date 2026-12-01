@@ -569,6 +569,8 @@ class WebService:
                 )
                 owned = True
 
+            runtime = getattr(session, "runtime", None)
+            device_name = getattr(runtime, "device", None)
             dtype_name = session_dtype(session)
             if facts is not None:
                 results = []
@@ -584,10 +586,14 @@ class WebService:
                 }
                 if dtype_name is not None:
                     payload["dtype"] = dtype_name
+                if device_name is not None:
+                    payload["device"] = str(device_name)
                 return apply_margin_gate(payload, min_margin)
             result = evaluate_fact(session, pairs[0][0], pairs[0][1])
             if dtype_name is not None:
                 result["dtype"] = dtype_name
+            if device_name is not None:
+                result["device"] = str(device_name)
         finally:
             if owned:
                 session = None
