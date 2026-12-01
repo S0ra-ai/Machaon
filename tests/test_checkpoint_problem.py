@@ -1,4 +1,5 @@
 """Explain broken checkpoint directories before a tokenizer traceback."""
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -37,8 +38,22 @@ class TestCheckpointProblem(unittest.TestCase):
         (model / "model.safetensors").write_bytes(b"")
         self.assertIn("no tokenizer files", checkpoint_problem(model))
 
-    def test_a_missing_directory_is_left_to_the_caller(self):
-        self.assertEqual(checkpoint_problem(self.root / "absent"), "")
+    def test_an_absolute_missing_path_is_named(self):
+        message = checkpoint_problem(self.root / "absent")
+        self.assertIn("does not exist", message)
+        self.assertIn("machaon fetch", message)
+
+    def test_a_missing_repo_id_is_left_to_the_downloader(self):
+        self.assertEqual(checkpoint_problem("Qwen/Qwen2.5-0.5B-Instruct"), "")
+
+    def test_a_relative_path_below_an_existing_folder_is_local(self):
+        relative = os.path.relpath(self.root / "absent", os.getcwd())
+        self.assertIn("does not exist", checkpoint_problem(relative))
+
+    def test_a_file_is_not_a_checkpoint_directory(self):
+        path = self.root / "weights.safetensors"
+        path.write_bytes(b"")
+        self.assertIn("must be a directory", checkpoint_problem(path))
 
 
 if __name__ == "__main__":

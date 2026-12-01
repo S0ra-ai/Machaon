@@ -16,8 +16,16 @@ def checkpoint_problem(path: str | Path) -> str:
     Returns an empty string when nothing obvious is wrong.
     """
     source = Path(path).expanduser()
-    if not source.is_dir():
+    if not source.exists():
+        local_parent = source.parent != Path(".") and source.parent.exists()
+        if source.is_absolute() or str(path).startswith((".", "~")) or local_parent:
+            return (
+                "the checkpoint path does not exist; download it with "
+                "machaon fetch or pass an existing directory"
+            )
         return ""
+    if not source.is_dir():
+        return "the checkpoint must be a directory, not a file"
     partial = sorted(source.glob("*.part"))
     if partial:
         return (

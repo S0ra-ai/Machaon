@@ -311,6 +311,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A missing absolute or local checkpoint path now fails before importing the
+  HF stack, with a `machaon fetch` pointer instead of a Hugging Face repo-id
+  error. A path that is a file is named as "must be a directory".
 - `machaon program-verify --check-model` now fails when the live saved-byte
   margin falls below the program's `min_margin` policy, instead of only
   printing the shortfall. `--no-margin-gate` keeps the report and exits 0.

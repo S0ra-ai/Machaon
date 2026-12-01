@@ -102,15 +102,16 @@ class Session:
         laptop's unified-memory envelope.  The edited layer can then be
         densified with ``runtime.densify_from(layer)`` before a gradient solve.
         """
-        import torch
-        from transformers import AutoTokenizer
-
         from .checkpointing import checkpoint_problem
-        from .runtime.hf import declared_dtype, load_pretrained
 
         problem = checkpoint_problem(model_path)
         if problem:
             raise ValueError("%s: %s" % (model_path, problem))
+        import torch
+        from transformers import AutoTokenizer
+
+        from .runtime.hf import declared_dtype, load_pretrained
+
         tokenizer = AutoTokenizer.from_pretrained(model_path)
         dtypes = {
             "auto": None,

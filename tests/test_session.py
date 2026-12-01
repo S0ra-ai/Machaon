@@ -402,6 +402,13 @@ class TestQuantizedOpen(unittest.TestCase):
         import machaon.runtime.hf as hf
         import machaon.session as session_module
 
+        model_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(model_dir.cleanup)
+        root = Path(model_dir.name)
+        (root / "config.json").write_text("{}")
+        (root / "model.safetensors").write_bytes(b"")
+        (root / "tokenizer.json").write_text("{}")
+
         torch_module = ModuleType("torch")
         torch_module.float32 = "float32"
         torch_module.float16 = "float16"
@@ -439,11 +446,11 @@ class TestQuantizedOpen(unittest.TestCase):
             session_module, "HFModel", FakeRuntime
         ):
             session = session_module.Session.open(
-                "/tmp/model", dtype="auto", quantize="int4"
+                model_dir.name, dtype="auto", quantize="int4"
             )
             with self.assertRaises(ValueError):
                 session_module.Session.open(
-                    "/tmp/model", dtype="float32", quantize="int4"
+                    model_dir.name, dtype="float32", quantize="int4"
                 )
 
         self.assertEqual(session.quantize, "int4")
