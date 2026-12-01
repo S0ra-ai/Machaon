@@ -223,8 +223,9 @@ machaon program ./lesson.json --out ./models/experiment-2
 运行被拒时，人类可读输出会展开失败的 target、budget、panel 或 KL 检查及记录的原因，
 而不只是打印 `rejected`。
 
-退出码：`0` 表示计划合法或运行通过复验，`1` 表示编辑被拒或复验失败，`2` 表示
-程序格式或模型错误。字段表和完整示例见[权重程序](../guides/weight-programs.md)。
+退出码：`0` 表示计划合法或运行通过复验，`1` 表示编辑被拒、复验失败或余量不足，
+`2` 表示程序格式或模型错误。答案复现但保存后余量低于程序 `min_margin` 时状态为
+`margin_failed`。字段表和完整示例见[权重程序](../guides/weight-programs.md)。
 
 ## `program-verify`
 

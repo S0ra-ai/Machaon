@@ -1263,8 +1263,22 @@ def run_program(
 
     run_ok = run.get("status") in ("applied", "no_edits")
     verification_ok = verification is None or bool(verification.get("passed"))
+    margin_ok = True
+    if verification is not None:
+        from .check import min_checked_margin
+
+        saved_margin = min_checked_margin(verification)
+        verification["min_margin"] = saved_margin
+        verification["margin_required"] = float(program.min_margin)
+        verification["margin_passed"] = (
+            saved_margin is not None
+            and saved_margin >= float(program.min_margin)
+        )
+        margin_ok = bool(verification["margin_passed"])
     if run_ok and do_verify and verification is None:
         status = "verification_skipped"
+    elif run_ok and verification_ok and not margin_ok:
+        status = "margin_failed"
     elif run_ok and verification_ok:
         status = str(run.get("status"))
     elif run_ok:
@@ -1307,6 +1321,18 @@ def run_program(
             "verification. Inspect %s before using the output."
             % (len(failed), run.get("final") or output)
         )
+    elif status == "margin_failed":
+        summary = (
+            "The checkpoint chain finished and every fact reproduced, but the "
+            "smallest saved margin (%s) is below the required %.3f. Inspect %s "
+            "before using the output."
+            % (
+                "missing" if verification.get("min_margin") is None
+                else "%.3f" % verification["min_margin"],
+                float(program.min_margin),
+                run.get("final") or output,
+            )
+        )
     else:
         summary = str(run.get("summary", "The program did not complete."))
 
@@ -1316,7 +1342,10 @@ def run_program(
         "run": run,
         "verification": verification,
         "status": status,
-        "accepted": bool(run_ok and verification_ok and status != "verification_failed"),
+        "accepted": bool(
+            run_ok and verification_ok and margin_ok
+            and status != "verification_failed"
+        ),
         "summary": summary,
         "report_path": str(report_path),
         "model_fetched": fetched,

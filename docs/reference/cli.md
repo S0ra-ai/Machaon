@@ -250,8 +250,9 @@ When a run is rejected, the human-readable output expands the failed checks
 `rejected`.
 
 Exit codes are `0` for a verified/applied program (or a valid plan), `1` for a
-rejected or verification-failed run, and `2` for a malformed program or model
-error. See [Weight programs](../guides/weight-programs.md) for the format and
+rejected, verification-failed, or low-margin run, and `2` for a malformed
+program or model error. A run whose saved facts reproduce but fall below the
+program's `min_margin` is reported as `margin_failed`. See [Weight programs](../guides/weight-programs.md) for the format and
 field table.
 
 ## `program-verify`

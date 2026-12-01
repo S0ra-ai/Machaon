@@ -357,6 +357,31 @@ class TestRunProgram(unittest.TestCase):
         self.assertIn("failed verification", result.summary)
         self.assertTrue((root / "models/lesson/program-report.json").exists())
 
+    def test_low_saved_margin_is_not_accepted(self):
+        root, program = self._program()
+        check, _checks = fake_check(margin=0.1)
+
+        def teach(factory, model, facts, out, **kwargs):
+            out.mkdir(parents=True, exist_ok=True)
+            return {
+                "status": "applied",
+                "final": str(out / "final"),
+                "out_dir": str(out),
+                "facts": len(facts),
+                "steps": [{"status": "applied"}],
+                "summary": "finished",
+            }
+
+        result = run_program(program, teach_many_fn=teach, check_fn=check)
+        self.assertFalse(result.accepted)
+        self.assertEqual(result.status, "margin_failed")
+        self.assertIn("below the required", result.summary)
+        self.assertFalse(result.verification["margin_passed"])
+        report = json.loads(
+            (root / "models/lesson/program-report.json").read_text()
+        )
+        self.assertEqual(report["status"], "margin_failed")
+
     def test_no_edits_checks_the_base_checkpoint(self):
         root, program = self._program()
         check, checks = fake_check()

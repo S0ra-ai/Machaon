@@ -232,8 +232,9 @@ machaon program ./lesson.json --out ./models/experiment-2
 실행이 거부되면 사람이 읽는 출력은 단순히 `rejected`만 쓰지 않고 실패한 target, budget,
 panel 또는 KL 검사와 기록된 이유를 펼쳐 보여 줍니다.
 
-종료 코드는 `0`이 유효한 계획 또는 검증된 실행, `1`이 거부/검증 실패, `2`가
-프로그램 형식 또는 모델 오류입니다. 형식과 필드 표는
+종료 코드는 `0`이 유효한 계획 또는 검증된 실행, `1`이 거부/검증 실패/여유 부족,
+`2`가 프로그램 형식 또는 모델 오류입니다. 답은 재현되어도 저장 후 여유가
+프로그램의 `min_margin`보다 작으면 `margin_failed`가 됩니다. 형식과 필드 표는
 [가중치 프로그램](../guides/weight-programs.md)을 참고하세요.
 
 ## `program-verify`

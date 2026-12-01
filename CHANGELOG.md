@@ -297,6 +297,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `machaon program` now rejects a run whose saved facts reproduce but fall
+  below the program's `min_margin`, reporting `margin_failed` instead of
+  accepting the output.
 - `machaon first` and `machaon teach` now treat an accurately reproduced
   saved answer with a margin below policy as `margin_failed`, instead of a
   green success.
