@@ -130,18 +130,25 @@ python -m machaon.cli teach --model ./models/Qwen2.5-0.5B \
 | `--max-rel-norm 0.02` | 单次编辑的相对范数预算 |
 | `--budget 0.10` | 会话累计预算 |
 | `--max-kl 0.05` | KL p95 验收阈值 |
+| `--min-margin 0.25` | 目标 token 相对次高 token 的 logit 余量；越大越能承受设备/dtype 漂移 |
 | `--min-panel-agreement 0.875` | 无关 prompt 保持 top-1 的最低比例 |
 | `--preserve-file FILE` | 每行一个基线/投影 prompt |
 | `--corpus-file FILE` | 每行一段文本，用于可选的困惑度检查 |
 | `--out DIR` | 编辑后的检查点目录（已存在则拒绝） |
 | `--no-save` | 只保留在内存中 |
+| `--dtype auto\|float32\|float16\|bfloat16` | 模型 dtype；`auto` 读取检查点声明的 dtype（默认） |
+| `--no-verify-saved` | 跳过保存后重新加载复验 |
 | `--dry-run` | 只搜索和报告，不写入 |
 | `--evidence-out DIR` | 写入带未编辑 headroom 的 WSP 证据包 |
 | `--edit-out DIR` | 把已应用的 delta 导出为 OpenWSP v1 |
 | `--report-out FILE` | 写入完整配方报告 JSON |
 | `--json` | 机器可读输出 |
 
-退出码：`0` 已应用 / 无需修改 / 试运行，`1` 被拒绝并已回滚，`2` 输入错误或模型错误。
+退出码：`0` 已应用 / 无需修改 / 试运行，`1` 被拒绝并已回滚或保存后的字节未通过复验，`2` 输入错误或模型错误。
+
+保存后，`teach` 会重新加载写出的检查点并再次检查这条事实。`verified:` 行报告
+`PASS`/`FAIL`；复验失败会把状态设为 `verification_failed` 并以 1 退出。这能抓住
+编辑余量无法承受检查点存储 dtype 的情况，例如用 float32 求解、写入 bfloat16 检查点。
 
 `--out`、`--evidence-out`、`--edit-out` 的目标已存在时会拒绝运行，避免覆盖上一次的产物。
 
@@ -184,8 +191,8 @@ machaon program-new - \
 也可以用 `--facts FILE` 和 `--protect-file FILE` 从每行一条的文件读取；空行和
 `#` 注释会被忽略。生成器还直接
 支持 `--layers`、`--solver`、`--steps`、`--lr`、`--max-layers`、`--max-kl`、
-`--min-panel-agreement`、`--dtype`、`--device`、`--quantize`、`--no-verify`、
-`--continue-on-reject` 和 `--keep-steps`，常用高级字段无需手改文件；路径 `-`
+`--min-panel-agreement`、`--min-margin`、`--dtype`、`--device`、`--quantize`、
+`--no-verify`、`--continue-on-reject` 和 `--keep-steps`，常用高级字段无需手改文件；路径 `-`
 输出到标准输出。
 目标文件已存在时默认拒绝，只有 `--force` 才替换。
 

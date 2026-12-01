@@ -10,6 +10,7 @@ contract, so the CLI can be used as a CI step without parsing text:
 from __future__ import annotations
 
 import argparse
+import gc
 import hashlib
 import json
 import os
@@ -36,6 +37,34 @@ def _runtime_hint(exc: BaseException) -> str:
         'real-model support is not installed; pip install "machaon[hf]" (%s)'
         % message
     )
+
+
+def _verify_saved_fact(
+    path: str,
+    prompt: str,
+    answer: str,
+    *,
+    dtype: str,
+    device,
+    quantize,
+) -> Dict[str, Any]:
+    """Reload saved bytes and re-check one fact, never raising."""
+    from .check import check_facts
+
+    try:
+        return check_facts(
+            path,
+            [(prompt, answer)],
+            dtype=dtype,
+            device=device,
+            quantize=quantize,
+        )
+    except Exception as exc:
+        return {
+            "passed": False,
+            "facts": [],
+            "error": "%s: %s" % (type(exc).__name__, exc),
+        }
 
 
 def _cmd_demo(_args) -> int:
@@ -288,6 +317,7 @@ def _print_teach(result: dict, intent: dict, artifacts: dict,
                  title: str = "Machaon · teach") -> None:
     status_label = {
         "applied": "APPLIED",
+        "verification_failed": "VERIFICATION FAILED",
         "already_true": "NOTHING TO DO",
         "rejected": "REVERTED",
         "dry_run": "DRY RUN",
@@ -345,6 +375,17 @@ def _print_teach(result: dict, intent: dict, artifacts: dict,
     print("summary    : %s" % result["summary"])
     if artifacts.get("output"):
         print("saved      : %s" % artifacts["output"])
+    if artifacts.get("verification") is not None:
+        verification = artifacts["verification"]
+        facts = verification.get("facts") or []
+        passed = sum(1 for item in facts if item.get("passed"))
+        print("verified   : %s (%d/%d saved facts)" % (
+            "PASS" if verification.get("passed") else "FAIL",
+            passed,
+            len(facts),
+        ))
+        if verification.get("error"):
+            print("verify err : %s" % verification["error"])
     if artifacts.get("edit"):
         print("openwsp    : %s" % artifacts["edit"])
     if artifacts.get("evidence"):
@@ -435,6 +476,7 @@ def _cmd_first(args) -> int:
                 max_rel_norm=args.max_rel_norm,
                 max_kl=args.max_kl,
                 min_panel_agreement=args.min_panel_agreement,
+                min_margin=args.min_margin,
                 layers=layers,
                 solver=args.solver,
                 steps=args.steps,
@@ -457,6 +499,7 @@ def _cmd_first(args) -> int:
         max_rel_norm=args.max_rel_norm,
         max_kl_p95=args.max_kl,
         min_panel_agreement=args.min_panel_agreement,
+        min_margin=args.min_margin,
     )
     extra = {}
     if args.json:
@@ -635,6 +678,7 @@ def _cmd_teach(args) -> int:
         max_kl_p95=args.max_kl,
         max_ppl_ratio=args.max_ppl_ratio,
         min_panel_agreement=args.min_panel_agreement,
+        min_margin=args.min_margin,
     )
     try:
         result = teach_fact(
@@ -737,7 +781,40 @@ def _cmd_teach(args) -> int:
                 "rolled back and no checkpoint was kept: %s" % exc
             )
     payload["artifacts"] = artifacts
-    if result.status == "applied":
+    if (
+        payload["status"] == "applied"
+        and artifacts.get("output")
+        and not args.no_save
+        and not args.no_verify_saved
+    ):
+        # Release the edited model before loading the saved copy, so a large
+        # checkpoint does not need two full resident models.
+        session = None
+        gc.collect()
+        verification = _verify_saved_fact(
+            artifacts["output"],
+            prompt,
+            answer,
+            dtype=args.dtype,
+            device=args.device,
+            quantize=args.quantize,
+        )
+        artifacts["verification"] = verification
+        payload["verification"] = verification
+        if not verification.get("passed"):
+            payload["status"] = "verification_failed"
+            payload["summary"] = (
+                "applied the fact in memory and saved %s, but reloading those "
+                "bytes did not reproduce the answer. The saved edit did not "
+                "survive the checkpoint's storage precision; retry with "
+                "--dtype auto (or the checkpoint's own dtype) before deploying."
+                % artifacts["output"]
+            )
+            payload["next_steps"] = [
+                "the saved bytes were re-checked and failed; rerun with "
+                "--dtype auto, or inspect the checkpoint before deploying"
+            ]
+    if payload["status"] == "applied":
         if args.no_save:
             payload["next_steps"] = [
                 "this edit is in memory only; rerun with --out DIR to persist it",
@@ -754,7 +831,7 @@ def _cmd_teach(args) -> int:
         print(json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True))
     else:
         _print_teach(payload, intent_payload, artifacts)
-    return 0 if result.status in ("applied", "already_true", "dry_run") else 1
+    return 0 if payload["status"] in ("applied", "already_true", "dry_run") else 1
 
 
 def _cmd_fetch(args) -> int:
@@ -809,6 +886,7 @@ def _cmd_teach_many(args) -> int:
         max_kl_p95=args.max_kl,
         max_ppl_ratio=args.max_ppl_ratio,
         min_panel_agreement=args.min_panel_agreement,
+        min_margin=args.min_margin,
     )
 
     def session_factory(path, budget):
@@ -1058,8 +1136,8 @@ def _print_program_plan(program) -> None:
     print("budget     : %.4f total / %.4f per fact" % (
         program.budget, program.max_rel_norm,
     ))
-    print("policy     : KL p95 <= %.3g, panel >= %.3g" % (
-        program.max_kl, program.min_panel_agreement,
+    print("policy     : KL p95 <= %.3g, panel >= %.3g, margin >= %.3g" % (
+        program.max_kl, program.min_panel_agreement, program.min_margin,
     ))
     print("runtime    : %s solver, dtype %s%s" % (
         program.solver,
@@ -1344,6 +1422,7 @@ def _cmd_program_new(args) -> int:
             max_rel_norm=args.max_rel_norm,
             max_kl=args.max_kl,
             min_panel_agreement=args.min_panel_agreement,
+            min_margin=args.min_margin,
             layers=args.layers,
             solver=args.solver,
             steps=args.steps,
@@ -1554,6 +1633,10 @@ def main(argv=None) -> int:
         "--max-kl", type=float, default=0.05, help="KL p95 acceptance threshold"
     )
     p_teach.add_argument(
+        "--min-margin", type=float, default=0.25,
+        help="minimum target-logit margin over the runner-up (default: 0.25)",
+    )
+    p_teach.add_argument(
         "--max-ppl-ratio", type=float, default=1.02,
         help="perplexity-ratio threshold when a corpus is supplied",
     )
@@ -1570,7 +1653,10 @@ def main(argv=None) -> int:
         help="newline-separated texts for an optional perplexity check",
     )
     p_teach.add_argument("--max-evaluations", type=int, default=None)
-    p_teach.add_argument("--dtype", default="float32")
+    p_teach.add_argument(
+        "--dtype", default="auto",
+        help="model dtype; auto follows the checkpoint (default: auto)",
+    )
     p_teach.add_argument("--device", default=None)
     p_teach.add_argument("--quantize", choices=("int4", "int8"), default=None)
     p_teach.add_argument(
@@ -1578,6 +1664,10 @@ def main(argv=None) -> int:
         help="write the edited checkpoint here (default: <model>-machaon)",
     )
     p_teach.add_argument("--no-save", action="store_true", help="keep the edit in memory only")
+    p_teach.add_argument(
+        "--no-verify-saved", action="store_true",
+        help="do not reload the saved checkpoint to re-check the fact",
+    )
     p_teach.add_argument("--edit-out", default=None, help="export the applied delta as OpenWSP")
     p_teach.add_argument("--evidence-out", default=None, help="write a WSP evidence bundle")
     p_teach.add_argument("--report-out", default=None, help="write the full recipe report JSON")
@@ -1613,6 +1703,7 @@ def main(argv=None) -> int:
         "--max-rel-norm", type=float, default=0.02, help="per-fact relative cap"
     )
     p_many.add_argument("--max-kl", type=float, default=0.05)
+    p_many.add_argument("--min-margin", type=float, default=0.25)
     p_many.add_argument("--max-ppl-ratio", type=float, default=1.02)
     p_many.add_argument("--min-panel-agreement", type=float, default=0.875)
     p_many.add_argument("--preserve-file", default=None)
@@ -1621,7 +1712,7 @@ def main(argv=None) -> int:
     p_many.add_argument("--solver", choices=("direction", "gradient"), default="direction")
     p_many.add_argument("--steps", type=int, default=250)
     p_many.add_argument("--lr", type=float, default=0.02)
-    p_many.add_argument("--dtype", default="float32")
+    p_many.add_argument("--dtype", default="auto")
     p_many.add_argument("--device", default=None)
     p_many.add_argument("--quantize", choices=("int4", "int8"), default=None)
     p_many.add_argument(
@@ -1652,13 +1743,17 @@ def main(argv=None) -> int:
     p_first.add_argument("--budget", type=float, default=0.10)
     p_first.add_argument("--max-rel-norm", type=float, default=0.02)
     p_first.add_argument("--max-kl", type=float, default=0.05)
+    p_first.add_argument(
+        "--min-margin", type=float, default=0.25,
+        help="minimum target-logit margin over the runner-up (default: 0.25)",
+    )
     p_first.add_argument("--min-panel-agreement", type=float, default=0.875)
     p_first.add_argument("--layers", default=None)
     p_first.add_argument("--max-layers", type=int, default=7)
     p_first.add_argument("--solver", choices=("direction", "gradient"), default="direction")
     p_first.add_argument("--steps", type=int, default=250)
     p_first.add_argument("--lr", type=float, default=0.02)
-    p_first.add_argument("--dtype", default="float32")
+    p_first.add_argument("--dtype", default="auto")
     p_first.add_argument("--device", default=None)
     p_first.add_argument("--quantize", choices=("int4", "int8"), default=None)
     p_first.add_argument("--no-save", action="store_true")
@@ -1792,6 +1887,10 @@ def main(argv=None) -> int:
     p_program_new.add_argument(
         "--min-panel-agreement", type=float, default=0.875,
     )
+    p_program_new.add_argument(
+        "--min-margin", type=float, default=0.25,
+        help="minimum target-logit margin over the runner-up (default: 0.25)",
+    )
     p_program_new.add_argument("--layers", default=None)
     p_program_new.add_argument(
         "--solver", choices=("direction", "gradient"), default="direction",
@@ -1801,7 +1900,8 @@ def main(argv=None) -> int:
     p_program_new.add_argument("--max-layers", type=int, default=7)
     p_program_new.add_argument(
         "--dtype", choices=("auto", "float32", "float16", "bfloat16"),
-        default="float32",
+        default="auto",
+        help="model dtype; auto follows the checkpoint (default: auto)",
     )
     p_program_new.add_argument("--device", default=None)
     p_program_new.add_argument(

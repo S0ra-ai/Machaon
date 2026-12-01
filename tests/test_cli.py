@@ -591,6 +591,74 @@ class TestCli(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("checkpoint directory", err)
 
+    def _fake_teach(self, model, tmp):
+        result = mock.Mock(status="applied")
+        result.to_dict.return_value = {
+            "status": "applied",
+            "prompt": "A",
+            "answer_text": " B",
+            "answer_token_text": " B",
+            "answer_token": 1,
+            "answer_token_count": 1,
+            "base_prediction_text": " C",
+            "model": str(model),
+            "n_layers": 2,
+            "best_layer": 1,
+            "layers": [1],
+            "tensor": "t",
+            "relative_delta": 0.01,
+            "budget_total": 0.01,
+            "checks": [],
+            "unmeasured": [],
+            "warnings": [],
+            "notes": [],
+            "summary": "applied in memory",
+            "next_steps": [],
+        }
+        return result
+
+    def test_teach_verifies_the_saved_bytes_and_exits_nonzero_on_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            model = Path(tmp) / "model"
+            model.mkdir()
+            out = str(Path(tmp) / "out")
+            result = self._fake_teach(model, tmp)
+            with mock.patch("machaon.session.Session.open", return_value=mock.Mock()), \
+                 mock.patch("machaon.recipes.teach_fact", return_value=result), \
+                 mock.patch("machaon.cli._save_applied",
+                            return_value={"output": out}), \
+                 mock.patch("machaon.cli._verify_saved_fact",
+                            return_value={"passed": False, "facts": []}):
+                code, stdout, _ = run(
+                    "teach", "--model", str(model), "--say", "A -> B",
+                    "--out", out,
+                )
+        self.assertEqual(code, 1)
+        self.assertIn("VERIFICATION FAILED", stdout)
+        self.assertIn("verified   : FAIL", stdout)
+        self.assertIn("storage precision", stdout)
+
+    def test_teach_reports_a_saved_byte_pass(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            model = Path(tmp) / "model"
+            model.mkdir()
+            out = str(Path(tmp) / "out")
+            result = self._fake_teach(model, tmp)
+            with mock.patch("machaon.session.Session.open", return_value=mock.Mock()), \
+                 mock.patch("machaon.recipes.teach_fact", return_value=result), \
+                 mock.patch("machaon.cli._save_applied",
+                            return_value={"output": out}), \
+                 mock.patch("machaon.cli._verify_saved_fact",
+                            return_value={"passed": True, "facts": [
+                                {"passed": True, "index": 1}
+                            ]}):
+                code, stdout, _ = run(
+                    "teach", "--model", str(model), "--say", "A -> B",
+                    "--out", out,
+                )
+        self.assertEqual(code, 0)
+        self.assertIn("verified   : PASS (1/1 saved facts)", stdout)
+
     def test_layer_ranges_are_expanded(self):
         from machaon.cli import _parse_layers
 

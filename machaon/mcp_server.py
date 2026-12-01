@@ -356,8 +356,10 @@ def create_server():
 
     @server.tool()
     def search_rome_layers(prompt: str, target: str, layers: List[int],
-                           solver: str = "direction", max_rel_norm: Optional[float] = None,
-                           metric: str = "accuracy",
+                           solver: str = "direction",
+                           max_rel_norm: Optional[float] = None,
+                           min_margin: float = 0.25,
+                           metric: str = "margin",
                            max_evaluations: Optional[int] = None) -> Dict[str, Any]:
         """Try ROME proposals at each layer, then evaluate and roll back."""
         if current() is None:
@@ -368,6 +370,7 @@ def create_server():
             layers,
             solver=solver,
             max_rel_norm=max_rel_norm,
+            min_margin=min_margin,
             metric=metric,
             max_evaluations=max_evaluations,
         )
@@ -379,6 +382,7 @@ def create_server():
               layers: Optional[List[int]] = None,
               solver: str = "direction",
               max_rel_norm: float = 0.02,
+              min_margin: float = 0.25,
               dry_run: bool = False) -> Dict[str, Any]:
         """Run the full teaching recipe: search, apply, verify, or roll back.
 
@@ -401,7 +405,9 @@ def create_server():
             prompt,
             answer,
             layers=layers,
-            policy=TeachPolicy(max_rel_norm=max_rel_norm),
+            policy=TeachPolicy(
+                max_rel_norm=max_rel_norm, min_margin=min_margin
+            ),
             solver=solver,
             dry_run=dry_run,
         )

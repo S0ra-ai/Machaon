@@ -135,19 +135,27 @@ python -m machaon.cli teach --model ./models/Qwen2.5-0.5B \
 | `--max-rel-norm 0.02` | 편집당 상대 노름 예산 |
 | `--budget 0.10` | 세션 누적 예산 |
 | `--max-kl 0.05` | KL p95 승인 임계값 |
+| `--min-margin 0.25` | 2위 token 대비 목표 logit 여유. 클수록 장치/dtype 차이에 강함 |
 | `--min-panel-agreement 0.875` | 무관 prompt의 top-1 유지율 하한 |
 | `--preserve-file FILE` | 한 줄에 하나씩 기준선/투영 prompt |
 | `--corpus-file FILE` | 선택적 perplexity 검사용 텍스트 |
 | `--out DIR` | 편집된 체크포인트(이미 있으면 거부) |
 | `--no-save` | 메모리에만 유지 |
+| `--dtype auto\|float32\|float16\|bfloat16` | 모델 dtype. `auto`는 체크포인트가 선언한 dtype을 읽습니다(기본값) |
+| `--no-verify-saved` | 저장 후 재로딩 검증을 생략 |
 | `--dry-run` | 검색과 보고만, 쓰기 없음 |
 | `--evidence-out DIR` | 편집 전 headroom이 포함된 WSP 증거 저장 |
 | `--edit-out DIR` | 적용된 delta를 OpenWSP v1로 내보내기 |
 | `--report-out FILE` | 전체 레시피 보고서 JSON 저장 |
 | `--json` | 기계 판독 출력 |
 
-종료 코드: `0` 적용 / 변경 없음 / 드라이런, `1` 거부 후 롤백,
-`2` 입력 또는 모델 오류.
+종료 코드: `0` 적용 / 변경 없음 / 드라이런, `1` 거부 후 롤백 또는
+저장 바이트 검증 실패, `2` 입력 또는 모델 오류.
+
+저장 후 `teach`는 기록한 체크포인트를 다시 읽어 사실을 재확인합니다.
+`verified:` 줄이 `PASS`/`FAIL`을 보고하며, 실패하면 상태가
+`verification_failed`가 되고 종료 코드 1입니다. float32로 푼 편집을 bfloat16
+체크포인트에 쓴 경우처럼 저장 dtype에서 여유가 사라지는 문제를 잡습니다.
 
 `--out`, `--evidence-out`, `--edit-out` 대상이 이미 있으면 이전 산출물을 덮어쓰지 않도록 거부합니다.
 
@@ -191,7 +199,7 @@ machaon program-new - \
 필요하면 `--fetch smol135m|qwen05b|gpt2` 또는 `--no-fetch`를 명시하세요.
 `--teach`와 `--protect`는 반복할 수 있고, `--facts FILE`과 `--protect-file FILE`로
 한 줄에 하나씩 읽을 수도 있습니다. 빈 줄과 `#` 주석은 무시됩니다. `--layers`, `--solver`, `--steps`, `--lr`,
-`--max-layers`, `--max-kl`, `--min-panel-agreement`, `--dtype`, `--device`,
+`--max-layers`, `--max-kl`, `--min-panel-agreement`, `--min-margin`, `--dtype`, `--device`,
 `--quantize`, `--no-verify`, `--continue-on-reject`, `--keep-steps`도 생성 시
 지정할 수 있습니다. 경로 `-`는 표준 출력으로 쓰며, 기존 파일은 `--force` 없이
 거부됩니다.

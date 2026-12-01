@@ -72,7 +72,7 @@ CLI/Web と同じ実行器と
 | `propose_action(source, intent, layer, keys, values, preserve, max_rel_norm, timeout_seconds)` | 制約付き `def edit(W): ...` を保留 delta にコンパイル |
 | `apply_edit()` | 保留中の提案を書き込み、予算を原子的に課金 |
 | `evaluate(prompts, targets)` | 精度、KL、baseline 比のパープレキシティ |
-| `teach(sentence, prompt, answer, layers, solver, max_rel_norm, dry_run)` | 検索・適用・検証・ロールバックを一括実行 |
+| `teach(sentence, prompt, answer, layers, solver, max_rel_norm, min_margin, dry_run)` | 検索・適用・検証・ロールバックを一括実行 |
 | `rollback()` | 編集済み tensor をすべて復元 |
 
 想定ループは `machaon.session` と同じ：

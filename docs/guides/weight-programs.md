@@ -129,9 +129,10 @@ Only `model`, `output`, and at least one `teach` are required.
 | `max_rel_norm` | `0.02` | per-fact relative-norm cap |
 | `max_kl` | `0.05` | KL p95 limit on the protected panel |
 | `min_panel_agreement` | `0.875` | fraction of protected prompts that must keep top-1 |
+| `min_margin` | `0.25` | target-logit margin over the runner-up; larger values survive device/dtype drift |
 | `layers` | automatic depth window | `18,20,22` or `18-22` |
 | `solver` | `direction` | `direction` or `gradient` |
-| `dtype` | `float32` | `auto`, `float32`, `float16`, or `bfloat16` |
+| `dtype` | `auto` | `auto` reads the checkpoint's declared dtype; `float32`, `float16` and `bfloat16` force one |
 | `quantize` | none | `int4` or `int8`; requires `dtype: auto` |
 | `device` | runtime default | `cpu`, `mps`, `cuda`, or a runtime-specific value |
 | `verify` | `true` | reload the written checkpoint and check every fact |

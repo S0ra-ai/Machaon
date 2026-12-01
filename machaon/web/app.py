@@ -108,6 +108,7 @@ class TeachRequest(BaseModel):
     layers: Optional[List[int]] = None
     solver: str = "direction"
     max_rel_norm: float = Field(default=0.02, gt=0, le=0.5)
+    min_margin: float = Field(default=0.25, ge=0, le=10)
     dry_run: bool = False
     out_dir: Optional[str] = None
 
@@ -156,12 +157,13 @@ class ProgramNewRequest(BaseModel):
     max_rel_norm: float = Field(default=0.02, gt=0.0, le=0.5)
     max_kl: float = Field(default=0.05, gt=0.0)
     min_panel_agreement: float = Field(default=0.875, ge=0.0, le=1.0)
+    min_margin: float = Field(default=0.25, ge=0.0, le=10.0)
     layers: Optional[Union[str, List[int]]] = None
     solver: str = "direction"
     steps: int = 250
     lr: float = 0.02
     max_layers: int = 7
-    dtype: str = "float32"
+    dtype: str = "auto"
     device: Optional[str] = None
     quantize: Optional[str] = None
     verify: bool = True
@@ -489,6 +491,7 @@ def create_app(
                 layers=body.layers,
                 solver=body.solver,
                 max_rel_norm=body.max_rel_norm,
+                min_margin=body.min_margin,
                 dry_run=body.dry_run,
                 out_dir=out,
             ),
@@ -562,6 +565,7 @@ def create_app(
                 max_rel_norm=body.max_rel_norm,
                 max_kl=body.max_kl,
                 min_panel_agreement=body.min_panel_agreement,
+                min_margin=body.min_margin,
                 layers=body.layers,
                 solver=body.solver,
                 steps=body.steps,

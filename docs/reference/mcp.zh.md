@@ -78,8 +78,8 @@ Header/evidence 工具委托给 `machaon.tools` 中的普通函数；`check_save
 | `evaluate(prompts, targets)` | 准确率、KL、相对 baseline 的困惑度 |
 | `assess_wsp(prompts, targets, headroom, mechanism, seed)` | 评估当前编辑与匹配对照；可选障碍门；给出 WSP 分类 |
 | `assess_generation_wsp(prompts, expected, max_new_tokens, headroom_max_new_tokens, match, seed)` | 生成 candidate/base/control/headroom 并附加机制门 |
-| `search_rome_layers(prompt, target, layers, solver, max_rel_norm, metric, max_evaluations)` | 在每层尝试 ROME，评估后回滚 |
-| `teach(sentence, prompt, answer, layers, solver, max_rel_norm, dry_run)` | 运行完整教学配方：搜索、应用、验证或回滚 |
+| `search_rome_layers(prompt, target, layers, solver, max_rel_norm, min_margin, metric, max_evaluations)` | 在每层尝试 ROME，评估后回滚 |
+| `teach(sentence, prompt, answer, layers, solver, max_rel_norm, min_margin, dry_run)` | 运行完整教学配方：搜索、应用、验证或回滚 |
 | `rollback()` | 还原每个已编辑 tensor |
 
 预期循环正是 `machaon.session` 中的那一个：

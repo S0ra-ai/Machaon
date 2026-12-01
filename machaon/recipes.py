@@ -72,6 +72,7 @@ class TeachPolicy:
     max_ppl_ratio: float = 1.02
     min_panel_agreement: float = 0.875
     require_panel: bool = True
+    min_margin: float = 0.25
 
     def __post_init__(self) -> None:
         if not (0.0 < _finite(self.max_rel_norm, "max_rel_norm") <= 0.5):
@@ -84,6 +85,8 @@ class TeachPolicy:
             self.min_panel_agreement, "min_panel_agreement"
         ) <= 1.0):
             raise ValueError("min_panel_agreement must be in [0, 1]")
+        if _finite(self.min_margin, "min_margin") < 0.0:
+            raise ValueError("min_margin must be non-negative")
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -92,6 +95,7 @@ class TeachPolicy:
             "max_ppl_ratio": float(self.max_ppl_ratio),
             "min_panel_agreement": float(self.min_panel_agreement),
             "require_panel": bool(self.require_panel),
+            "min_margin": float(self.min_margin),
         }
 
 
@@ -554,8 +558,9 @@ def teach_fact(
         steps=int(steps),
         lr=float(lr),
         max_rel_norm=policy.max_rel_norm,
+        min_margin=policy.min_margin,
         preserve_prompts=panel,
-        metric="accuracy",
+        metric="margin",
         max_evaluations=max_evaluations,
     )
     trials = list(search.get("trials", []))
@@ -587,12 +592,16 @@ def teach_fact(
         )
         return result
 
-    def trial_score(trial: Mapping[str, Any]) -> Tuple[float, float, int]:
+    def trial_score(
+        trial: Mapping[str, Any]
+    ) -> Tuple[float, float, float, int]:
         metrics = trial.get("metrics", {})
         kl = metrics.get("kl_p95")
         kl_value = float(kl) if kl is not None else math.inf
         rel = float(metrics.get("relative_delta", math.inf))
-        return (kl_value, rel, int(trial["layer"]))
+        margin = metrics.get("min_margin", metrics.get("margin"))
+        margin_value = float(margin) if margin is not None else -math.inf
+        return (-margin_value, kl_value, rel, int(trial["layer"]))
 
     winner = sorted(hits, key=trial_score)[0]
     best_layer = int(winner["layer"])
@@ -635,6 +644,7 @@ def teach_fact(
             steps=int(steps),
             lr=float(lr),
             max_rel_norm=policy.max_rel_norm,
+            min_margin=policy.min_margin,
             preserve_prompts=panel,
         )
         applied = session.apply()
@@ -659,6 +669,18 @@ def teach_fact(
             float(candidate_metrics.get("accuracy", 0.0)) >= 1.0,
             float(candidate_metrics.get("accuracy", 0.0)),
             "accuracy == 1.0",
+        ),
+        _check(
+            "target_margin",
+            float(candidate_metrics.get("min_margin", 0.0))
+            >= policy.min_margin,
+            float(candidate_metrics.get("min_margin", 0.0)),
+            ">= %.3f logits" % policy.min_margin,
+            required=False,
+            detail=(
+                "optional robustness check; a larger margin survives device "
+                "and storage-dtype differences"
+            ),
         ),
         _check(
             "budget",

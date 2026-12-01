@@ -109,9 +109,10 @@ machaon program hello.machaon --report-out ./reports/hello-progress.json
 | `max_rel_norm` | `0.02` | 单条事实的相对范数上限 |
 | `max_kl` | `0.05` | 受保护面板的 KL p95 上限 |
 | `min_panel_agreement` | `0.875` | 必须保持 top-1 的受保护提示比例 |
+| `min_margin` | `0.25` | 目标 token 相对次高 token 的 logit 余量；越大越能承受设备/dtype 漂移 |
 | `layers` | 自动深度窗口 | `18,20,22` 或 `18-22` |
 | `solver` | `direction` | `direction` 或 `gradient` |
-| `dtype` | `float32` | `auto`、`float32`、`float16` 或 `bfloat16` |
+| `dtype` | `auto` | `auto` 读取检查点声明的 dtype；也可强制 `float32`、`float16` 或 `bfloat16` |
 | `quantize` | 无 | `int4` 或 `int8`；要求 `dtype: auto` |
 | `device` | 运行时默认 | `cpu`、`mps`、`cuda` 或运行时支持的值 |
 | `verify` | `true` | 重新加载写出的检查点并检查每条事实 |

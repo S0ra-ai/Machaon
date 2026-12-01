@@ -1,6 +1,8 @@
 """Runtime + evaluation integration on a tiny random model. No network."""
 import copy
+import types
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -11,6 +13,7 @@ try:
     from machaon.hygieia import EditSuite, evaluate_edit
     from machaon.hygieia.gates import evaluate
     from machaon.runtime import HFModel
+    from machaon.runtime.hf import declared_dtype
     HAVE_HF = True
 except ImportError:
     HAVE_HF = False
@@ -37,6 +40,20 @@ class TestRuntime(unittest.TestCase):
     def setUp(self):
         self.model = build()
         self.rt = HFModel(self.model)
+
+    def test_declared_dtype_reads_the_checkpoint_config(self):
+        config = types.SimpleNamespace(dtype="bfloat16")
+        with mock.patch(
+            "transformers.AutoConfig.from_pretrained", return_value=config
+        ):
+            self.assertEqual(declared_dtype("unused"), torch.bfloat16)
+
+    def test_declared_dtype_is_none_without_a_float_dtype(self):
+        config = types.SimpleNamespace(dtype=None, torch_dtype=None)
+        with mock.patch(
+            "transformers.AutoConfig.from_pretrained", return_value=config
+        ):
+            self.assertIsNone(declared_dtype("unused"))
 
     def test_layer_discovery(self):
         self.assertEqual(self.rt.n_layers, 3)

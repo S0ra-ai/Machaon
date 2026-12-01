@@ -104,6 +104,26 @@ class TestSession(unittest.TestCase):
         self.assertEqual(self.session.state().edited,
                          ["model.layers.1.mlp.down_proj.weight"])
 
+    def test_evaluate_reports_the_distance_from_the_runner_up(self):
+        logits = np.asarray(self.runtime.next_logits(["anything"]))[0]
+        target = int(np.argmax(logits))
+        metrics = self.session.evaluate(["anything"], [target])
+        runner_up = float(np.max(np.delete(logits, target)))
+        self.assertAlmostEqual(
+            metrics["min_margin"], float(logits[target]) - runner_up, places=6
+        )
+        self.assertEqual(metrics["accuracy"], 1.0)
+
+    def test_direction_solver_can_clear_a_requested_margin(self):
+        self.session.propose(
+            "anything", "", layer=1, target_token_id=self.token,
+            solver="direction", max_rel_norm=0.2, min_margin=0.05,
+            alphas=(0.5, 1, 2, 4, 8, 16, 32, 64))
+        self.session.apply()
+        metrics = self.session.evaluate(["anything"], [self.token])
+        self.assertEqual(metrics["accuracy"], 1.0)
+        self.assertGreaterEqual(metrics["min_margin"], 0.05 - 1e-6)
+
     def test_wsp_evidence_restores_the_candidate_state(self):
         self.session.baseline(["a", "b"])
         self.session.propose(

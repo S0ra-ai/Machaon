@@ -71,7 +71,7 @@ Header/evidence 도구는 `machaon.tools`에, `check_saved`는 `machaon.check`�
 | `propose_action(source, intent, layer, keys, values, preserve, max_rel_norm, timeout_seconds)` | 제약된 `def edit(W): ...`를 대기 delta로 컴파일 |
 | `apply_edit()` | 대기 중 제안을 쓰고 예산을 원자적으로 청구 |
 | `evaluate(prompts, targets)` | 정확도, KL, baseline 대비 perplexity |
-| `teach(sentence, prompt, answer, layers, solver, max_rel_norm, dry_run)` | 검색·적용·검증·롤백을 한 번에 실행 |
+| `teach(sentence, prompt, answer, layers, solver, max_rel_norm, min_margin, dry_run)` | 검색·적용·검증·롤백을 한 번에 실행 |
 | `rollback()` | 편집된 모든 tensor 복원 |
 
 의도된 루프는 `machaon.session`과 같습니다:

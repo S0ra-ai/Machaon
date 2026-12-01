@@ -212,6 +212,9 @@ check_fit(summary, fraction=0.6) -> dict
 
 ## Session · `machaon.session`
 
+`dtype="auto"` はチェックポイントの宣言 dtype（例: bfloat16）に従います。CLI は既定で `auto` を使うため、通常のローダーと同じ精度で求解・再検証されます。
+
+
 ```python
 session = Session.open(path, dtype="float32", device=None,
                        budget=EditBudget(0.10),
@@ -221,7 +224,7 @@ session.state() -> SessionState(model, parameters, layers, device,
 session.baseline(neutral_prompts, corpus_texts=()) -> dict
 session.propose(prompt, target, layer, **solve_kwargs) -> dict   # 解く、書かない
 session.apply() -> dict                                          # 書く、予算を課金
-session.evaluate(prompts, targets) -> dict                       # 精度、KL、ppl ratio
+session.evaluate(prompts, targets) -> dict                       # 精度、マージン、KL、ppl ratio
 session.rollback() -> dict                                       # 元バイトを復元
 session.changes() -> dict                                        # tensor ごとの現在 delta
 session.token_id(text) -> int

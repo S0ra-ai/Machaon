@@ -142,19 +142,28 @@ source checkpoint is never modified. Common controls:
 | `--max-rel-norm 0.02` | per-edit relative-norm budget |
 | `--budget 0.10` | cumulative session budget |
 | `--max-kl 0.05` | KL p95 acceptance threshold |
+| `--min-margin 0.25` | target-logit margin over the runner-up; larger values survive device/dtype drift |
 | `--min-panel-agreement 0.875` | fraction of unrelated prompts that must keep top-1 |
 | `--preserve-file FILE` | newline-separated baseline/projection prompts |
 | `--corpus-file FILE` | newline-separated texts for an optional perplexity check |
 | `--out DIR` | edited checkpoint directory (refused if it exists) |
 | `--no-save` | keep the edit in memory only |
+| `--dtype auto\|float32\|float16\|bfloat16` | model dtype; `auto` reads the checkpoint's declared dtype (default) |
+| `--no-verify-saved` | skip reloading the saved checkpoint for a fact check |
 | `--dry-run` | search and report, write nothing |
 | `--evidence-out DIR` | write a WSP evidence bundle with the unedited headroom |
 | `--edit-out DIR` | export the applied delta as OpenWSP v1 |
 | `--report-out FILE` | write the full recipe report JSON |
 | `--json` | machine-readable output |
 
-Exit codes: `0` applied / already true / dry run, `1` rejected and rolled back,
-`2` malformed input or model error.
+Exit codes: `0` applied / already true / dry run, `1` rejected and rolled back
+or the saved bytes failed verification, `2` malformed input or model error.
+
+After saving, `teach` reloads the written checkpoint and checks the fact again.
+The `verified:` line reports `PASS`/`FAIL`; a failed reload sets the status to
+`verification_failed` and exits 1. This catches edits whose margin does not
+survive the checkpoint's storage dtype (for example, a float32 solve written to
+a bfloat16 checkpoint).
 
 `--out`, `--evidence-out` and `--edit-out` are refused when the target already exists, so a run never overwrites an earlier artifact.
 
@@ -202,8 +211,8 @@ Defaults are `--model ./models/SmolLM2-135M`, `fetch: smol135m`, and
 one entry per line; blank lines and `#` comments are ignored. The generator also
 exposes `--layers`, `--solver`,
 `--steps`, `--lr`, `--max-layers`, `--max-kl`, `--min-panel-agreement`,
-`--dtype`, `--device`, `--quantize`, `--no-verify`, `--continue-on-reject` and
-`--keep-steps`, so the common advanced fields do not require a manual edit.
+`--dtype`, `--device`, `--quantize`, `--min-margin`, `--no-verify`,
+`--continue-on-reject` and `--keep-steps`, so the common advanced fields do not require a manual edit.
 Path `-` writes to standard output. An existing target is refused unless
 `--force` is passed.
 

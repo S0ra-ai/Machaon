@@ -49,7 +49,39 @@ def load_pretrained(model_path: str, **kwargs) -> Any:
     multimodal = multimodal or any(
         "ConditionalGeneration" in name for name in architectures)
     loader = AutoModelForImageTextToText if multimodal else AutoModelForCausalLM
+    if "dtype" in kwargs:
+        try:
+            import transformers
+
+            parts = transformers.__version__.split(".")
+            recent = (int(parts[0]), int(parts[1])) >= (4, 56)
+        except (ImportError, ValueError, IndexError):
+            recent = False
+        if not recent:
+            kwargs["torch_dtype"] = kwargs.pop("dtype")
     return loader.from_pretrained(model_path, **kwargs)
+
+
+def declared_dtype(model_path: str) -> Any:
+    """Return the checkpoint's declared floating dtype, if it has one.
+
+    ``auto`` used to mean "let Transformers choose", which silently loaded
+    float32 even when the checkpoint declared bfloat16.  An edit solved in
+    float32 and then written back to bfloat16 storage can lose its margin, so
+    ``auto`` must mean the dtype a normal loader would use.
+    """
+    import torch
+    from transformers import AutoConfig
+
+    config = AutoConfig.from_pretrained(model_path)
+    value = getattr(config, "dtype", None)
+    if value is None:
+        value = getattr(config, "torch_dtype", None)
+    if isinstance(value, str):
+        value = getattr(torch, value, None)
+    if isinstance(value, torch.dtype) and value.is_floating_point:
+        return value
+    return None
 
 
 def layer_container(model: Any) -> tuple:

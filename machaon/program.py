@@ -80,6 +80,7 @@ _SINGLE_FIELDS = {
     "max_rel_norm",
     "max_kl",
     "min_panel_agreement",
+    "min_margin",
     "layers",
     "solver",
     "steps",
@@ -342,13 +343,19 @@ def _build(
         raise ProgramError("min_panel_agreement must be a number") from exc
     if not (0.0 <= min_panel_agreement <= 1.0):
         raise ProgramError("min_panel_agreement must be in [0, 1]")
+    try:
+        min_margin = float(values.get("min_margin", 0.25))
+    except (TypeError, ValueError) as exc:
+        raise ProgramError("min_margin must be a number") from exc
+    if min_margin < 0.0:
+        raise ProgramError("min_margin must be non-negative")
 
     solver = str(values.get("solver", "direction")).strip().lower()
     if solver not in _SOLVERS:
         raise ProgramError(
             "solver must be one of %s" % ", ".join(sorted(_SOLVERS))
         )
-    dtype = str(values.get("dtype", "float32")).strip().lower()
+    dtype = str(values.get("dtype", "auto")).strip().lower()
     if dtype not in _DTYPES:
         raise ProgramError("dtype must be one of %s" % ", ".join(sorted(_DTYPES)))
     quantize_value = values.get("quantize")
@@ -403,6 +410,7 @@ def _build(
         "max_rel_norm": max_rel_norm,
         "max_kl": max_kl,
         "min_panel_agreement": min_panel_agreement,
+        "min_margin": min_margin,
         "layers": parse_layers(values.get("layers")) or (),
         "solver": solver,
         "steps": steps,
@@ -436,6 +444,7 @@ class WeightProgram:
     max_rel_norm: float
     max_kl: float
     min_panel_agreement: float
+    min_margin: float
     layers: Tuple[int, ...]
     solver: str
     steps: int
@@ -453,6 +462,7 @@ class WeightProgram:
             max_rel_norm=self.max_rel_norm,
             max_kl_p95=self.max_kl,
             min_panel_agreement=self.min_panel_agreement,
+            min_margin=self.min_margin,
         )
 
     def pairs(self) -> List[Tuple[str, str]]:
@@ -475,6 +485,7 @@ class WeightProgram:
                 "max_rel_norm": self.max_rel_norm,
                 "max_kl_p95": self.max_kl,
                 "min_panel_agreement": self.min_panel_agreement,
+                "min_margin": self.min_margin,
             },
             "runtime": {
                 "solver": self.solver,
@@ -648,12 +659,13 @@ def render_program_text(
     max_rel_norm: float = 0.02,
     max_kl: float = 0.05,
     min_panel_agreement: float = 0.875,
+    min_margin: float = 0.25,
     layers: Any = None,
     solver: str = "direction",
     steps: int = 250,
     lr: float = 0.02,
     max_layers: int = 7,
-    dtype: str = "float32",
+    dtype: str = "auto",
     device: Optional[str] = None,
     quantize: Optional[str] = None,
     verify: bool = True,
@@ -712,6 +724,8 @@ def render_program_text(
         lines.append("max_kl: " + _number(max_kl, "max_kl"))
     if float(min_panel_agreement) != 0.875:
         lines.append("min_panel_agreement: " + _agreement(min_panel_agreement))
+    if float(min_margin) != 0.25:
+        lines.append("min_margin: " + _number(min_margin, "min_margin"))
     parsed_layers = parse_layers(layers)
     if parsed_layers:
         lines.append("layers: " + ",".join(str(item) for item in parsed_layers))
@@ -723,7 +737,7 @@ def render_program_text(
         lines.append("lr: " + _number(lr, "lr"))
     if int(max_layers) != 7:
         lines.append("max_layers: %d" % int(max_layers))
-    if dtype != "float32":
+    if dtype != "auto":
         lines.append("dtype: " + _one_line(dtype, "dtype", required=True))
     if device_text:
         lines.append("device: " + device_text)

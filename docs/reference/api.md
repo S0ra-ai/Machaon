@@ -525,10 +525,14 @@ kinder than swapping.
 
 ## Session · `machaon.session`
 
+`dtype="auto"` follows the checkpoint's declared dtype (for example bfloat16). The CLI defaults to `auto`, so an edit is solved and re-checked at the precision a normal loader will use.
+
+
 ```python
 session = Session.open(path, dtype="float32", device=None,
                        budget=EditBudget(0.10),
                        quantize=None)  # int4 / int8 via QuantoConfig
+
 session.state() -> SessionState(model, parameters, layers, device,
                                 edited, budget_total, ...)
 session.baseline(neutral_prompts, corpus_texts=()) -> dict
@@ -536,7 +540,7 @@ session.propose(prompt, target, layer, **solve_kwargs) -> dict   # solves, does 
 session.propose_batch(prompts, values, layer, **batch_kwargs) -> dict
 session.propose_action(source, intent, layer, **action_kwargs) -> dict
 session.apply() -> dict                                          # writes, charges the budget
-session.evaluate(prompts, targets) -> dict                       # accuracy, KL, ppl ratio
+session.evaluate(prompts, targets) -> dict                       # accuracy, margin, KL, ppl ratio
 session.evaluate_wsp(prompts, targets, seed=0) -> dict           # base, candidate, random control
 session.run_headroom(evaluate_fn, name="headroom") -> dict
 session.assess_wsp(prompts, targets, headroom=None,
@@ -617,7 +621,9 @@ if result.status != "applied":
 ```
 
 The policy defaults are `max_rel_norm=0.02`, `max_kl_p95=0.05`,
-`max_ppl_ratio=1.02` and `min_panel_agreement=0.875`. `TeachResult.to_dict()`
+`max_ppl_ratio=1.02`, `min_panel_agreement=0.875` and `min_margin=0.25`.
+The margin is the target logit minus the runner-up; a larger margin survives
+device and storage-dtype differences. `TeachResult.to_dict()`
 retains every trial, ranking, check, warning and unmeasured metric. The result
 is JSON-safe and is the same object returned by the CLI, MCP and Web entry
 points.

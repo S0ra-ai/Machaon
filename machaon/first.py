@@ -90,7 +90,7 @@ def first_edit(
     steps: int = 250,
     lr: float = 0.02,
     max_layers: int = 7,
-    dtype: str = "float32",
+    dtype: str = "auto",
     device: Optional[str] = None,
     quantize: Optional[str] = None,
     no_save: bool = False,

@@ -114,9 +114,10 @@ machaon program hello.machaon --report-out ./reports/hello-progress.json
 | `max_rel_norm` | `0.02` | 사실별 상대 노름 상한 |
 | `max_kl` | `0.05` | 보호 패널의 KL p95 상한 |
 | `min_panel_agreement` | `0.875` | top-1을 유지해야 하는 보호 프롬프트 비율 |
+| `min_margin` | `0.25` | 2위 token 대비 목표 logit 여유. 클수록 장치/dtype 차이에 강함 |
 | `layers` | 자동 깊이 창 | `18,20,22` 또는 `18-22` |
 | `solver` | `direction` | `direction` 또는 `gradient` |
-| `dtype` | `float32` | `auto`, `float32`, `float16`, `bfloat16` |
+| `dtype` | `auto` | `auto`는 체크포인트가 선언한 dtype을 읽습니다. `float32`, `float16`, `bfloat16` 지정 가능 |
 | `quantize` | 없음 | `int4` 또는 `int8`; `dtype: auto` 필요 |
 | `device` | 런타임 기본값 | `cpu`, `mps`, `cuda` 또는 런타임 값 |
 | `verify` | `true` | 기록된 체크포인트를 다시 로드해 모든 사실 검사 |

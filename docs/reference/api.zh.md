@@ -476,6 +476,9 @@ check_fit(summary, fraction=0.6) -> dict
 
 ## Session · `machaon.session`
 
+`dtype="auto"` 会跟随检查点声明的 dtype（例如 bfloat16）。CLI 默认使用 `auto`，因此编辑会按正常加载器实际使用的精度求解并复验。
+
+
 ```python
 session = Session.open(path, dtype="float32", device=None,
                        budget=EditBudget(0.10),
@@ -487,7 +490,7 @@ session.propose(prompt, target, layer, **solve_kwargs) -> dict   # 求解，不�
 session.propose_batch(prompts, values, layer, **batch_kwargs) -> dict
 session.propose_action(source, intent, layer, **action_kwargs) -> dict
 session.apply() -> dict                                          # 写入并扣预算
-session.evaluate(prompts, targets) -> dict                       # 准确率、KL、ppl ratio
+session.evaluate(prompts, targets) -> dict                       # 准确率、余量、KL、ppl ratio
 session.evaluate_wsp(prompts, targets, seed=0) -> dict           # base、candidate、random control
 session.run_headroom(evaluate_fn, name="headroom") -> dict
 session.assess_wsp(prompts, targets, headroom=None,
@@ -546,8 +549,9 @@ intent.to_command("./models/qwen") # 精确的 CLI 调用
 自动捕获无关基线面板，通过 `Session.search_rome_layers` 在深度窗口内逐层尝试，
 应用最佳候选，并且只在所有必选本地检查通过时保留编辑。
 
-策略默认值为 `max_rel_norm=0.02`、`max_kl_p95=0.05`、`max_ppl_ratio=1.02`
-和 `min_panel_agreement=0.875`。`TeachResult.to_dict()` 保留每次试验、排序、
+策略默认值为 `max_rel_norm=0.02`、`max_kl_p95=0.05`、`max_ppl_ratio=1.02`、
+`min_panel_agreement=0.875` 和 `min_margin=0.25`。余量是目标 logit 减去次高
+logit；越大越能承受设备与存储 dtype 的差异。`TeachResult.to_dict()` 保留每次试验、排序、
 检查、警告和未测量指标，可直接序列化为 JSON。
 
 ```python

@@ -152,6 +152,10 @@ class TestProgramParser(unittest.TestCase):
         self.assertEqual(len(program.facts), 2)
         self.assertEqual(program.protect, ("Two plus two equals",))
         self.assertTrue(program.verify)
+        self.assertEqual(program.dtype, "auto")
+        self.assertEqual(program.min_margin, 0.25)
+        self.assertNotIn("dtype:", text)
+        self.assertNotIn("min_margin:", text)
         self.assertIn("program-new", text)
 
     def test_rendered_program_refuses_multiline_values(self):
@@ -172,6 +176,7 @@ class TestProgramParser(unittest.TestCase):
             dtype="auto",
             quantize="int8",
             min_panel_agreement=1.0,
+            min_margin=0.5,
             continue_on_reject=True,
             keep_steps=True,
         )
@@ -181,6 +186,7 @@ class TestProgramParser(unittest.TestCase):
         self.assertEqual(program.dtype, "auto")
         self.assertEqual(program.quantize, "int8")
         self.assertEqual(program.min_panel_agreement, 1.0)
+        self.assertEqual(program.min_margin, 0.5)
         self.assertTrue(program.continue_on_reject)
         self.assertTrue(program.keep_steps)
 

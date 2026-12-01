@@ -259,6 +259,11 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- One-sentence teaching now targets a target-logit margin over the runner-up
+  (`--min-margin`, default 0.25), ranks candidate layers by that margin, and
+  reports a `target_margin` check. This keeps a saved edit reproducible across
+  CPU/MPS differences and bfloat16 storage rounding instead of only flipping
+  the argmax by a fraction of a logit.
 - The Web console is now a single-page weight editor: **Teach a fact** is the
   primary action, and **Model**, **Edit**, **Weight program** and **Results**
   are native disclosures. The hero, onboarding strip, first-run guide and
@@ -269,6 +274,14 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `machaon teach` now reloads the saved checkpoint and re-checks the taught
+  fact by default. A saved edit whose margin does not survive the checkpoint's
+  storage dtype is reported as `verification_failed` and exits 1 instead of
+  printing a bare success. `--no-verify-saved` skips the second load.
+- `--dtype auto` now reads the checkpoint's declared dtype instead of letting
+  Transformers fall back to float32. `teach`, `teach-many`, `first` and
+  `program-new` default to `auto`, so an edit is solved at the precision the
+  saved file will actually use.
 - The Web **Download starter** control now honors **Open after download**, and
   the **Teach a fact** card continues from its automatic download into open and teach
   instead of stopping at the downloaded path.

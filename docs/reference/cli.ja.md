@@ -137,11 +137,14 @@ python -m machaon.cli teach --model ./models/Qwen2.5-0.5B \
 | `--max-rel-norm 0.02` | 1 編集あたりの相対ノルム予算 |
 | `--budget 0.10` | セッション累積予算 |
 | `--max-kl 0.05` | KL p95 の受け入れ閾値 |
+| `--min-margin 0.25` | 2 位 token に対する目標 logit の余量。大きいほどデバイス/dtype 差に強い |
 | `--min-panel-agreement 0.875` | 無関係 prompt の top-1 保持率の下限 |
 | `--preserve-file FILE` | 1 行 1 prompt のベースライン/投影集合 |
 | `--corpus-file FILE` | 任意の perplexity チェック用テキスト |
 | `--out DIR` | 編集済みチェックポイント（既存なら拒否） |
 | `--no-save` | メモリ内だけに保持 |
+| `--dtype auto\|float32\|float16\|bfloat16` | モデル dtype。`auto` はチェックポイントの宣言 dtype を読みます（既定） |
+| `--no-verify-saved` | 保存後の再読み込み検証を省略 |
 | `--dry-run` | 検索とレポートのみ、書き込みなし |
 | `--evidence-out DIR` | 未編集 headroom 付きの WSP 証拠を書き出す |
 | `--edit-out DIR` | 適用済み delta を OpenWSP v1 として書き出す |
@@ -149,7 +152,12 @@ python -m machaon.cli teach --model ./models/Qwen2.5-0.5B \
 | `--json` | 機械可読出力 |
 
 終了コード: `0` 適用 / 変更不要 / ドライラン、`1` 拒否してロールバック、
-`2` 入力またはモデルエラー。
+または保存バイトの検証失敗、`2` 入力またはモデルエラー。
+
+保存後、`teach` は書き出したチェックポイントを読み直して事実を再確認します。
+`verified:` 行が `PASS`/`FAIL` を報告し、失敗時は `verification_failed` で終了コード 1
+になります。float32 で解いた編集を bfloat16 チェックポイントへ書いた場合など、
+保存 dtype で余量が消えるケースを検出します。
 
 `--out`、`--evidence-out`、`--edit-out` の出力先が既に存在する場合、以前の成果物を上書きしないよう拒否します。
 
@@ -195,7 +203,7 @@ machaon program-new - \
 `--protect-file FILE` による 1 行 1 件の読み込みにも対応します。空行と `#` コメントは
 無視されます。さらに `--layers`、
 `--solver`、`--steps`、`--lr`、`--max-layers`、`--max-kl`、
-`--min-panel-agreement`、`--dtype`、`--device`、`--quantize`、`--no-verify`、
+`--min-panel-agreement`、`--min-margin`、`--dtype`、`--device`、`--quantize`、`--no-verify`、
 `--continue-on-reject`、`--keep-steps` を生成時に指定できます。パス `-` は
 標準出力へ書き、既存ファイルは `--force` なしでは拒否されます。
 

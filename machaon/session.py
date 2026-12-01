@@ -90,6 +90,11 @@ class Session:
              quantize: Optional[str] = None) -> "Session":
         """Load a checkpoint, optionally with a quantized working set.
 
+        ``dtype="auto"`` follows the checkpoint's declared floating dtype
+        (for example bfloat16), matched to what a normal loader will use.
+        ``float32`` is the library default and remains the right choice for a
+        CPU gradient solve; it is not the storage dtype of every checkpoint.
+
         ``quantize`` accepts ``"int4"`` or ``"int8"`` through Transformers'
         ``QuantoConfig``.  Quantized loading uses ``device_map`` and skips a
         second ``.to(device)`` pass, which keeps a 27B checkpoint within a
@@ -100,7 +105,7 @@ class Session:
         from transformers import AutoTokenizer
 
         from .checkpointing import checkpoint_problem
-        from .runtime.hf import load_pretrained
+        from .runtime.hf import declared_dtype, load_pretrained
 
         problem = checkpoint_problem(model_path)
         if problem:
@@ -121,8 +126,12 @@ class Session:
         if quantize is not None and dtype != "auto":
             raise ValueError("quantize requires dtype='auto'")
         kwargs = {}
-        if dtypes[dtype] is not None and quantize is None:
-            kwargs["torch_dtype"] = dtypes[dtype]
+        if dtype == "auto" and quantize is None:
+            declared = declared_dtype(model_path)
+            if declared is not None:
+                kwargs["dtype"] = declared
+        elif dtypes[dtype] is not None and quantize is None:
+            kwargs["dtype"] = dtypes[dtype]
         if quantize is not None:
             try:
                 from transformers import QuantoConfig
@@ -708,6 +717,7 @@ class Session:
         steps: int = 250,
         lr: float = 0.02,
         max_rel_norm: Optional[float] = None,
+        min_margin: float = 0.0,
         preserve_prompts: Sequence[str] = (),
         metric: str = "accuracy",
         evaluate_prompts: Optional[Sequence[str]] = None,
@@ -727,6 +737,7 @@ class Session:
                 steps=int(steps),
                 lr=float(lr),
                 max_rel_norm=max_rel_norm,
+                min_margin=float(min_margin),
                 preserve_prompts=preserve_prompts,
             )
 
@@ -765,6 +776,13 @@ class Session:
             "accuracy": float((predicted == expected).mean()),
             "n": int(expected.size),
         }
+        rows = np.arange(expected.size)
+        target_logits = np.asarray(logits)[rows, expected]
+        runner_up = np.asarray(logits, dtype=np.float64).copy()
+        runner_up[rows, expected] = -np.inf
+        margins = target_logits.astype(np.float64) - runner_up.max(axis=1)
+        metrics["margin"] = float(margins.mean())
+        metrics["min_margin"] = float(margins.min())
         if self._baseline_logits is not None and self._baseline_prompts:
             current = self.runtime.next_logits(self._baseline_prompts)
             kl = kl_summary(softmax(self._baseline_logits), softmax(current))

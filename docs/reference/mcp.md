@@ -87,8 +87,8 @@ other tool is cheap.
 | `evaluate(prompts, targets)` | accuracy, KL and perplexity against the baseline |
 | `assess_wsp(prompts, targets, headroom, mechanism, seed)` | evaluate the edit plus a matched control, optional obstruction gate, and classify it |
 | `assess_generation_wsp(prompts, expected, max_new_tokens, headroom_max_new_tokens, match, seed)` | generate candidate/base/control/headroom and attach the mechanism gate |
-| `search_rome_layers(prompt, target, layers, solver, max_rel_norm, metric, max_evaluations)` | try ROME at each layer, evaluate and roll back |
-| `teach(sentence, prompt, answer, layers, solver, max_rel_norm, dry_run)` | run the full teaching recipe: search, apply, verify, or roll back |
+| `search_rome_layers(prompt, target, layers, solver, max_rel_norm, min_margin, metric, max_evaluations)` | try ROME at each layer, evaluate and roll back |
+| `teach(sentence, prompt, answer, layers, solver, max_rel_norm, min_margin, dry_run)` | run the full teaching recipe: search, apply, verify, or roll back |
 | `rollback()` | restore every edited tensor |
 
 The intended loop is exactly the one in `machaon.session`:

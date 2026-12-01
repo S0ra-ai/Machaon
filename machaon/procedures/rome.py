@@ -80,13 +80,24 @@ def _logits_with(runtime, module, ids, value):
     return logits
 
 
-def _solve_direction(runtime, module, ids, target_token, value, alphas, expand_to=4096.0):
+def _solve_direction(
+    runtime,
+    module,
+    ids,
+    target_token,
+    value,
+    alphas,
+    min_margin: float = 0.0,
+    expand_to=4096.0,
+):
     """Smallest scale along the target's unembedding row that wins.
 
     Saturation is cheap and wasteful: the value that pushes the target to
     probability 1.0 can spend ten times the norm of the value that merely makes
-    it the argmax.  We take the first alpha that flips the prediction, then
-    bisect for the smallest one that still flips.
+    it the argmax.  We take the first alpha that flips the prediction *and*
+    clears ``min_margin`` over the runner-up, then bisect for the smallest such
+    alpha.  A non-zero margin matters because a saved edit must still win after
+    a different device or storage dtype changes the last few logit bits.
     """
     import torch
 
@@ -95,10 +106,14 @@ def _solve_direction(runtime, module, ids, target_token, value, alphas, expand_t
     def evaluate(alpha):
         logits = _logits_with(runtime, module, ids, value + alpha * direction)
         probability = float(torch.softmax(logits, dim=-1)[target_token])
-        return probability, int(logits.argmax())
+        target_logit = logits[target_token]
+        others = logits.clone()
+        others[target_token] = -float("inf")
+        margin = float(target_logit - others.max())
+        return probability, margin, int(logits.argmax())
 
-    best_probability = evaluate(0.0)
-    best = (best_probability[0], 0.0)
+    initial_probability, initial_margin, initial_top = evaluate(0.0)
+    best = (initial_probability, initial_margin, initial_top, 0.0)
     previous = 0.0
     schedule = [float(a) for a in alphas]
 
@@ -111,24 +126,24 @@ def _solve_direction(runtime, module, ids, target_token, value, alphas, expand_t
         schedule.append(alpha)
 
     for alpha in schedule:
-        probability, top = evaluate(alpha)
-        if top == target_token:
+        probability, margin, top = evaluate(alpha)
+        if top == target_token and margin >= float(min_margin):
             low, high = previous, alpha
-            best = (probability, alpha)
+            best = (probability, margin, top, alpha)
             for _ in range(6):
                 middle = (low + high) / 2.0
-                middle_probability, middle_top = evaluate(middle)
-                if middle_top == target_token:
+                middle_probability, middle_margin, middle_top = evaluate(middle)
+                if middle_top == target_token and middle_margin >= float(min_margin):
                     high = middle
-                    best = (middle_probability, middle)
+                    best = (middle_probability, middle_margin, middle_top, middle)
                 else:
                     low = middle
             break
-        if probability > best[0]:
-            best = (probability, alpha)
+        if margin > best[1]:
+            best = (probability, margin, top, alpha)
         previous = alpha
 
-    probability, alpha = best
+    probability, _margin, _top, alpha = best
     return value + alpha * direction, probability, len(schedule)
 
 
@@ -173,6 +188,7 @@ def solve_edit(
     max_rel_norm: float | None = None,
     target_token_id: int | None = None,
     solver: str = "direction",
+    min_margin: float = 0.0,
     alphas: Sequence[float] = (0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512),
 ) -> RomeProposal:
     """Solve an edit and return the delta without touching the weights."""
@@ -218,7 +234,9 @@ def solve_edit(
     current = box["y"][0, -1, :].detach()
     if solver == "direction":
         value, probability, used = _solve_direction(
-            runtime, module, ids, target_token, current, alphas)
+            runtime, module, ids, target_token, current, alphas,
+            min_margin=float(min_margin),
+        )
     else:
         value, probability, used = _solve_gradient(
             runtime, module, ids, target_token, current, steps, lr)
@@ -240,7 +258,10 @@ def solve_edit(
         target_token_id=int(target_token),
         solver=solver,
         steps=int(used),
-        diagnostics={"preserve_keys": 0 if preserve is None else int(preserve.shape[0])},
+        diagnostics={
+            "preserve_keys": 0 if preserve is None else int(preserve.shape[0]),
+            "min_margin": float(min_margin),
+        },
     )
 
 

@@ -549,6 +549,7 @@ class TestWebApp(unittest.TestCase):
         self.assertIn("protect: Two plus two equals", body["text"])
         self.assertEqual(len(body["program"]["facts"]), 2)
         self.assertEqual(body["program"]["policy"]["budget"], 0.12)
+        self.assertEqual(body["program"]["policy"]["min_margin"], 0.25)
         self.assertEqual(body["program"]["model"], str((self.root / "base").resolve()))
 
     def test_program_new_reports_a_bad_sentence(self):

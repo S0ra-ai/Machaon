@@ -213,6 +213,9 @@ check_fit(summary, fraction=0.6) -> dict
 
 ## Session · `machaon.session`
 
+`dtype="auto"`는 체크포인트가 선언한 dtype(예: bfloat16)을 따릅니다. CLI 기본값이 `auto`이므로 일반 로더가 사용하는 정밀도로 편집을 풀고 재검증합니다.
+
+
 ```python
 session = Session.open(path, dtype="float32", device=None,
                        budget=EditBudget(0.10),
@@ -222,7 +225,7 @@ session.state() -> SessionState(model, parameters, layers, device,
 session.baseline(neutral_prompts, corpus_texts=()) -> dict
 session.propose(prompt, target, layer, **solve_kwargs) -> dict   # 풀기만, 쓰지 않음
 session.apply() -> dict                                          # 쓰고 예산 청구
-session.evaluate(prompts, targets) -> dict                       # 정확도, KL, ppl ratio
+session.evaluate(prompts, targets) -> dict                       # 정확도, 여유, KL, ppl ratio
 session.rollback() -> dict                                       # 원본 바이트 복원
 session.changes() -> dict                                        # tensor별 현재 delta
 session.token_id(text) -> int
