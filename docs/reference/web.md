@@ -14,6 +14,8 @@ Browser ──> FastAPI / SSE ──> machaon.tools / machaon.session
 That shared boundary keeps an edit made in the browser identical to one made
 from an agent or a script. The browser never receives tensor values; it receives
 metadata, transaction events, a proposal and gate evidence.
+The layout collapses to one column at 620px and below; 320px and 390px
+viewports were checked with no horizontal overflow.
 
 ## Install and launch
 

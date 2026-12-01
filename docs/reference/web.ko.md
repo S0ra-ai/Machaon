@@ -3,6 +3,8 @@
 로컬 웹 콘솔은 Python API, CLI, MCP 서버와 동일한
 `machaon.tools` / `machaon.session` 위에 놓인 얇은 진입점입니다. 모델 로직을
 복제하지 않고, 세 진입점이 같은 트랜잭션 계약을 공유합니다.
+레이아웃은 620px 이하에서 단일 열이 되며, 320px와 390px 뷰포트에서 가로
+스크롤이 없음을 확인했습니다.
 
 ```text
 브라우저 ──> FastAPI / SSE ──> machaon.tools / machaon.session

@@ -285,6 +285,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The Web console is documented as a one-column layout at 620px and below;
+  320px and 390px viewports were visually checked without horizontal overflow.
 - `program-verify` labels the report's own `status` and `accepted` verdict as
   `(recorded)`, separating them from the live `verification` line.
 - `machaon teach` and `machaon first` print the resolved compute device, so a

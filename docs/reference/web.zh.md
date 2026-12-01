@@ -2,6 +2,7 @@
 
 本地 Web 控制台是 Python API、CLI 和 MCP 服务之外的第三个薄入口。它把同一个
 `machaon.tools` / `machaon.session` 操作呈现给浏览器，而不是复制一套模型逻辑：
+布局在 620px 及以下收成单列；320px 和 390px 视口已验证无横向溢出。
 
 ```text
 浏览器 ──> FastAPI / SSE ──> machaon.tools / machaon.session
