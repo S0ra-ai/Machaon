@@ -267,6 +267,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `verify_program_report` now returns `model_check.margin_passed`,
+  `model_check.overall_passed` and a top-level `verification_passed`, so an
+  agent can read one field instead of combining `valid`, `accepted` and
+  `margin_ok` itself.
 - `machaon start` now prints three entry points (`first`, `web`, `demo`) and
   the capability block, instead of a six-step walkthrough.
 - Running `machaon` with no command prints `start` and `--help` instead of the

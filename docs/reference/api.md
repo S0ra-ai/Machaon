@@ -685,7 +685,7 @@ checked = verify_program_report(
     program_path="hello.machaon",                       # optional hash cross-check
     check_model=True,                                   # optional live fact check
 )
-checked["report_sha256"], checked["model_check"]["passed"]
+checked["report_sha256"], checked["verification_passed"]
 ```
 
 `program_report_sha256(document)` computes the address excluded from its own
@@ -694,6 +694,8 @@ API. `verify_program_report(..., checkpoint=...)` can recheck moved bytes
 without rewriting the report. An integrity mismatch raises
 `ProgramReportError`; a model check that disagrees with the report is returned
 as `model_check.matches_report == False` so the caller can decide how to act.
+`verification_passed` combines the live facts and the program's `min_margin`
+policy; `model_check.margin_passed` isolates the margin decision.
 
 `render_program_text(...)` is the generator behind `machaon program-new`. It
 returns the text form of a validated program, including the optional advanced

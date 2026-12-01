@@ -311,7 +311,7 @@ checked = verify_program_report(
     program_path="hello.machaon",                       # 任意: プログラムハッシュ照合
     check_model=True,                                   # 任意: 保存済み事実の再実行
 )
-checked["report_sha256"], checked["model_check"]["passed"]
+checked["report_sha256"], checked["verification_passed"]
 ```
 
 `program_report_sha256(document)` は自身のハッシュ欄を除いたアドレスを計算します。
@@ -319,6 +319,8 @@ checked["report_sha256"], checked["model_check"]["passed"]
 `verify_program_report(..., checkpoint=...)` はレポートを書き換えずに移動後のバイトを
 再検証できます。整合性不一致は `ProgramReportError` を送出し、モデル検証がレポートと
 食い違う場合は `model_check.matches_report == False` を返して呼び出し側に判断を委ねます。
+`verification_passed` は実測の事実とプログラムの `min_margin` ポリシーを統合し、
+`model_check.margin_passed` は余量判定だけを表します。
 
 `render_program_text(...)` は `machaon program-new` の生成器です。検証済みプログラムの
 テキストを返し、任意の高度なフィールドも含められますが、ファイルは書きません。

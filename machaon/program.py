@@ -1083,6 +1083,14 @@ def verify_program_report(
             ),
             "facts": checked_facts,
         }
+        margin_ok = result["model_check"]["margin_ok"]
+        result["model_check"]["margin_passed"] = margin_ok
+        result["model_check"]["overall_passed"] = (
+            live and margin_ok is not False
+        )
+        result["verification_passed"] = result["model_check"]["overall_passed"]
+    else:
+        result["verification_passed"] = True
     return result
 
 

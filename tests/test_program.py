@@ -633,6 +633,7 @@ class TestProgramReportVerification(unittest.TestCase):
         self.assertTrue(result["valid"])
         self.assertTrue(result["program_hash_matches"])
         self.assertIsNone(result["model_check"])
+        self.assertTrue(result["verification_passed"])
 
         other = root / "other.machaon"
         other.write_text(
@@ -654,6 +655,9 @@ class TestProgramReportVerification(unittest.TestCase):
             result["model_check"]["policy_min_margin"], 0.25
         )
         self.assertTrue(result["model_check"]["margin_ok"])
+        self.assertTrue(result["model_check"]["margin_passed"])
+        self.assertTrue(result["model_check"]["overall_passed"])
+        self.assertTrue(result["verification_passed"])
         self.assertEqual(len(calls[0][1]), 2)
         self.assertTrue(calls[0][0].endswith("/models/lesson/final"))
 
@@ -663,6 +667,8 @@ class TestProgramReportVerification(unittest.TestCase):
         result = verify_program_report(path, check_model=True, check_fn=check)
         self.assertFalse(result["model_check"]["passed"])
         self.assertFalse(result["model_check"]["matches_report"])
+        self.assertFalse(result["model_check"]["overall_passed"])
+        self.assertFalse(result["verification_passed"])
 
     def test_model_check_reports_a_margin_below_the_program_policy(self):
         _root, _program_path, path, _document = self._report()
@@ -671,6 +677,9 @@ class TestProgramReportVerification(unittest.TestCase):
         self.assertTrue(result["model_check"]["passed"])
         self.assertEqual(result["model_check"]["min_margin"], 0.1)
         self.assertFalse(result["model_check"]["margin_ok"])
+        self.assertFalse(result["model_check"]["margin_passed"])
+        self.assertFalse(result["model_check"]["overall_passed"])
+        self.assertFalse(result["verification_passed"])
 
     def test_missing_saved_checkpoint_is_reported(self):
         _root, _program_path, path, document = self._report(accepted=False)

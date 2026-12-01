@@ -210,7 +210,7 @@ def create_server():
         check_model: bool = False,
         checkpoint: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """Verify a program report and optionally recheck its saved checkpoint."""
+        """Verify a report and optionally its facts; read `verification_passed`."""
         from .program import verify_program_report as verify_report
 
         try:
