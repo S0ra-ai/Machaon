@@ -2055,6 +2055,11 @@ def main(argv=None) -> int:
         return _cmd_start(args)
     if args.command == "web":
         return _cmd_web(args)
+    if args.command is None:
+        print("Machaon\n")
+        print("  %-16s%s" % ("machaon start", "three ways in"))
+        print("  %-16s%s" % ("machaon --help", "every command"))
+        return 0
     parser.print_help()
     return 0
 

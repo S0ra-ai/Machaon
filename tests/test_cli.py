@@ -1074,6 +1074,13 @@ class TestCli(unittest.TestCase):
         self.assertIn("cpu", out)
         self.assertNotIn("Weight-space programming", out)
 
+    def test_no_command_prints_two_entries(self):
+        code, out, _ = run()
+        self.assertEqual(code, 0)
+        self.assertIn("machaon start", out)
+        self.assertIn("machaon --help", out)
+        self.assertNotIn("usage: machaon", out)
+
     def test_module_entry_point(self):
         result = subprocess.run(
             [sys.executable, "-m", "machaon", "--version"],
