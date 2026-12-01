@@ -60,7 +60,7 @@ restart. Model-level tools share one explicitly opened `Session`.
 | `check_saved(model, sentence, prompt, answer, facts, min_margin, dtype, device, quantize)` | reload a saved checkpoint and evaluate one fact or a fact list without a shared session; the default `min_margin=0.25` fails closed |
 | `plan_program(path)` | parse a portable `.machaon` text/JSON program and return model/output/download preflight without loading a model |
 | `run_program(path, verify, out, report_out)` | run a portable program with optional output/report overrides and saved-byte verification |
-| `verify_program_report(path, program_path, check_model, checkpoint)` | verify a report's content address, optional program hash, and optional saved-byte facts; `verification_passed` includes the margin policy |
+| `verify_program_report(path, program_path, check_model, checkpoint)` | verify a report's content address, optional program hash, and optional saved-byte facts; `verification_passed` includes the margin policy, or is `null` without a model check |
 
 Header and evidence tools delegate to plain functions in `machaon.tools`.
 `check_saved` delegates to `machaon.check`, loads weights but never opens or

@@ -294,7 +294,7 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - `verify_program_report` now returns `model_check.margin_passed`,
   `model_check.overall_passed` and a top-level `verification_passed`, so an
   agent can read one field instead of combining `valid`, `accepted` and
-  `margin_ok` itself.
+  `margin_ok` itself. Without a model check, `verification_passed` is `null`.
 - The Web report-verification badge turns red `margin short` when the live
   margin fails the policy; the warning no longer sits under a neutral
   `applied` badge.

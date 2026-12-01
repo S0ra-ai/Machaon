@@ -1106,7 +1106,7 @@ def verify_program_report(
         )
         result["verification_passed"] = result["model_check"]["overall_passed"]
     else:
-        result["verification_passed"] = True
+        result["verification_passed"] = None
     return result
 
 

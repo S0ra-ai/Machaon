@@ -321,7 +321,8 @@ checked["report_sha256"], checked["verification_passed"]
 食い違う場合は `model_check.matches_report == False` を返して呼び出し側に判断を委ねます。
 `verification_passed` は実測の事実とプログラムの `min_margin` ポリシーを統合し、
 `model_check.margin_passed` は余量判定だけを表します。各実測事実は
-`status`、`margin_passed`、`overall_passed` を持ちます。
+`status`、`margin_passed`、`overall_passed` を持ちます。モデル検証を要求しない
+場合、`verification_passed` は `null` です。
 
 `render_program_text(...)` は `machaon program-new` の生成器です。検証済みプログラムの
 テキストを返し、任意の高度なフィールドも含められますが、ファイルは書きません。

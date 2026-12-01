@@ -636,7 +636,7 @@ class TestProgramReportVerification(unittest.TestCase):
         self.assertTrue(result["valid"])
         self.assertTrue(result["program_hash_matches"])
         self.assertIsNone(result["model_check"])
-        self.assertTrue(result["verification_passed"])
+        self.assertIsNone(result["verification_passed"])
 
         other = root / "other.machaon"
         other.write_text(
