@@ -428,7 +428,13 @@ def create_server():
         from .checkpointing import save_session
 
         session = current()
-        saved = save_session(session, out_dir)
+        try:
+            saved = save_session(session, out_dir)
+        except (OSError, ValueError, RuntimeError, ImportError) as exc:
+            return {
+                "error": str(exc),
+                "error_type": type(exc).__name__,
+            }
         return {"saved": saved, "state": session.state().__dict__}
 
     @server.tool()

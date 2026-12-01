@@ -9,7 +9,9 @@ python -m machaon.mcp_server
 
 同时支持两代 SDK：`mcp` 1.x 暴露 `FastMCP`，2.x 改名为 `MCPServer`；装饰器和 `run(transport="stdio")` 表面一致，`create_server()` 会选择已安装的那一个。
 
-CI 会把服务作为子进程启动，并通过真实客户端调用工具（`scripts/mcp_smoke.py`），因此传输层坏掉会直接让构建失败。
+CI 会把服务作为子进程启动，并通过真实客户端调用工具（`scripts/mcp_smoke.py`），因此传输层坏掉会直接让构建失败。有本地检查点时，
+`scripts/mcp_model_smoke.py --model ./models/Qwen2.5-0.5B-Instruct` 会跑完整的
+`open_model → teach → save_checkpoint → check_saved` 闭环。
 
 ## 客户端配置
 

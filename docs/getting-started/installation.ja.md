@@ -40,7 +40,7 @@ uv pip install -e ".[dev,docs]" # テスト、lint、カバレッジ、ドキュ
 想定される末尾：
 
 ```
-Ran 616 tests ...
+Ran 617 tests ...
 ALL CHECKS PASSED
 ```
 

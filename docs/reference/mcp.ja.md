@@ -9,7 +9,9 @@ python -m machaon.mcp_server
 
 2 世代の SDK をサポート：`mcp` 1.x は `FastMCP`、2.x は `MCPServer` に改名。デコレータと `run(transport="stdio")` の表面は同じで、`create_server()` がインストール済みのものを選びます。
 
-CI はサーバーをサブプロセスとして起動し、実際のクライアントでツールを呼びます（`scripts/mcp_smoke.py`）。トランスポートが壊れればビルドが失敗します。
+CI はサーバーをサブプロセスとして起動し、実際のクライアントでツールを呼びます（`scripts/mcp_smoke.py`）。トランスポートが壊れればビルドが失敗します。ローカル
+チェックポイントがある場合、`scripts/mcp_model_smoke.py --model ./models/Qwen2.5-0.5B-Instruct`
+で `open_model → teach → save_checkpoint → check_saved` の全体を実行できます。
 
 ## クライアント設定
 

@@ -14,7 +14,9 @@ Both SDK generations work: `mcp` 1.x exposes `FastMCP`, 2.x renamed it to
 `create_server()` picks whichever is installed.
 
 CI starts the server as a subprocess and calls tools through a real client
-(`scripts/mcp_smoke.py`), so a broken transport fails the build.
+(`scripts/mcp_smoke.py`), so a broken transport fails the build. With a local
+checkpoint, `scripts/mcp_model_smoke.py --model ./models/Qwen2.5-0.5B-Instruct`
+exercises the full `open_model → teach → save_checkpoint → check_saved` loop.
 
 ## Client configuration
 

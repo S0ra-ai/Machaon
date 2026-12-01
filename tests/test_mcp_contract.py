@@ -158,6 +158,26 @@ class TestRegistration(unittest.TestCase):
         self.assertEqual(captured["out_dir"], "out")
         self.assertEqual(result["saved"]["output"], "out")
 
+    def test_save_checkpoint_returns_a_structured_error(self):
+        with FakeMCPModules():
+            server = build_server()
+
+        class FakeSession:
+            def state(self):
+                return types.SimpleNamespace(model="toy")
+
+        with mock.patch(
+            "machaon.session.Session.open", return_value=FakeSession()
+        ), mock.patch(
+            "machaon.checkpointing.save_session",
+            side_effect=FileExistsError("output already exists"),
+        ):
+            server.tools["open_model"]("toy")
+            result = server.tools["save_checkpoint"]("out")
+
+        self.assertEqual(result["error"], "output already exists")
+        self.assertEqual(result["error_type"], "FileExistsError")
+
     def test_parse_intent_delegates(self):
         with FakeMCPModules():
             server = build_server()

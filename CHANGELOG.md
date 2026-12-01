@@ -11,6 +11,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - MCP `save_checkpoint(out_dir)` persists an edited session to a new
   checkpoint, so an agent can complete the teach → save → check loop without
   switching to the CLI or Web console. The tool surface is now 29.
+- MCP `save_checkpoint` returns a structured `{error, error_type}` instead of
+  raising through the transport, and `scripts/mcp_model_smoke.py` exercises the
+  real `open_model → teach → save_checkpoint → check_saved` loop.
 - `machaon program-new`: generate a reviewable `.machaon` text program from one
   or more `--teach` sentences. The generated file is round-tripped through the
   normal program parser, defaults to the SmolLM2 starter and a derived output
