@@ -297,6 +297,12 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `machaon program-verify --check-model` now fails when the live saved-byte
+  margin falls below the program's `min_margin` policy, instead of only
+  printing the shortfall. `--no-margin-gate` keeps the report and exits 0.
+- The Web report-verification card shows the same below-policy margin
+  warning, so the console no longer looks greener than the CLI.
+- `machaon program` now rejects a run whose saved facts reproduce but fall
 - `machaon program` now rejects a run whose saved facts reproduce but fall
   below the program's `min_margin`, reporting `margin_failed` instead of
   accepting the output.

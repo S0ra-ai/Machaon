@@ -736,6 +736,12 @@
       && model.reported_passed !== undefined)
       ? t(model.matches_report ? "program.reportMatch" : "program.reportMismatch")
       : "";
+    const marginLine = (model && model.margin_ok === false)
+      ? t("program.marginBelowPolicy", {
+        margin: Number(model.min_margin).toFixed(3),
+        policy: Number(model.policy_min_margin).toFixed(3),
+      })
+      : "";
     const accepted = payload.accepted ? t("program.acceptedYes")
       : t("program.acceptedNo");
     card.className = "evidence-card";
@@ -758,6 +764,8 @@
       escapeHtml(modelLine) + "</strong></span>" +
       "</div>" +
       (matchLine ? '<p class="hint">' + escapeHtml(matchLine) + "</p>" : "") +
+      (marginLine ? '<p class="teach-warning">' + escapeHtml(marginLine) +
+        "</p>" : "") +
       (payload.program_path ? '<p class="mono tiny">' +
         escapeHtml(payload.program_path) + "</p>" : "") +
       (payload.report_sha256 ? '<p class="mono tiny">' +

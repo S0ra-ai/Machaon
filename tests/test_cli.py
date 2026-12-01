@@ -404,6 +404,64 @@ class TestCli(unittest.TestCase):
             self.assertFalse(payload["valid"])
             self.assertIn("address mismatch", payload["error"])
 
+    def test_program_verify_fails_a_live_margin_below_policy(self):
+        result = {
+            "valid": True,
+            "format": "machaon.program.report/1",
+            "format_version": 1,
+            "report_sha256": "a" * 64,
+            "program_sha256": "b" * 64,
+            "program_name": "",
+            "status": "applied",
+            "accepted": True,
+            "facts": 1,
+            "program_hash_matches": None,
+            "reported_min_margin": None,
+            "model_check": {
+                "performed": True,
+                "checkpoint": "/tmp/out/final",
+                "passed": True,
+                "reported_passed": True,
+                "matches_report": True,
+                "min_margin": 0.125,
+                "policy_min_margin": 0.25,
+                "margin_ok": False,
+                "facts": [{"index": 1, "passed": True}],
+            },
+        }
+        with mock.patch(
+            "machaon.program.verify_program_report", return_value=result
+        ):
+            code, out, _ = run(
+                "program-verify", "/tmp/report.json", "--check-model"
+            )
+            self.assertEqual(code, 1)
+            self.assertIn("margin gate: FAIL", out)
+            self.assertIn("below policy 0.250", out)
+
+            code, out, _ = run(
+                "program-verify", "/tmp/report.json",
+                "--check-model", "--no-margin-gate",
+            )
+            self.assertEqual(code, 0)
+            self.assertIn("margin gate: waived", out)
+
+            code, out, _ = run(
+                "program-verify", "/tmp/report.json",
+                "--check-model", "--json",
+            )
+            self.assertEqual(code, 1)
+            payload = json.loads(out)
+            self.assertFalse(payload["model_check"]["margin_ok"])
+            self.assertTrue(payload["model_check"]["passed"])
+
+            code, out, _ = run(
+                "program-verify", "/tmp/report.json",
+                "--check-model", "--no-margin-gate", "--json",
+            )
+            self.assertEqual(code, 0)
+            json.loads(out)
+
     def test_program_new_writes_a_runnable_program(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "lesson.machaon")

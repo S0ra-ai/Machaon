@@ -1418,6 +1418,11 @@ def _cmd_program_verify(args) -> int:
         return _error("%s: %s" % (args.path, exc))
 
     model_check = result.get("model_check")
+    margin_failed = bool(
+        model_check is not None
+        and model_check.get("margin_ok") is False
+        and not getattr(args, "no_margin_gate", False)
+    )
     if args.json:
         print(json.dumps(result, indent=2, ensure_ascii=False, sort_keys=True))
     else:
@@ -1453,6 +1458,10 @@ def _cmd_program_verify(args) -> int:
                         model_check["policy_min_margin"]
                     ) if low else "",
                 ))
+                if low:
+                    print("margin gate: %s" % (
+                        "FAIL" if margin_failed else "waived"
+                    ))
             if model_check.get("reported_passed") is not None:
                 print("report says: %s" % (
                     "PASS" if model_check["reported_passed"] else "FAIL"
@@ -1461,6 +1470,8 @@ def _cmd_program_verify(args) -> int:
                     "yes" if model_check.get("matches_report") else "no"
                 ))
     if model_check is not None and not model_check.get("passed"):
+        return 1
+    if margin_failed:
         return 1
     return 0
 
@@ -1933,6 +1944,10 @@ def main(argv=None) -> int:
     p_program_verify.add_argument(
         "--checkpoint", default=None,
         help="with --check-model, recheck this checkpoint instead of the reported path",
+    )
+    p_program_verify.add_argument(
+        "--no-margin-gate", action="store_true",
+        help="with --check-model, do not fail on a live margin below policy",
     )
     p_program_verify.add_argument("--json", action="store_true")
     p_program_new = sub.add_parser(
