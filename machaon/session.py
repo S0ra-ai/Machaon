@@ -62,6 +62,7 @@ class SessionState:
     budget_limit: Optional[float]
     has_baseline: bool
     device: str = "cpu"
+    dtype: str = ""
     quantize: Optional[str] = None
     has_pending: bool = False
 
@@ -152,6 +153,11 @@ class Session:
     # -- state ----------------------------------------------------------
 
     def state(self) -> SessionState:
+        try:
+            model_dtype = next(self.runtime.model.parameters()).dtype
+            dtype = str(model_dtype).replace("torch.", "")
+        except (AttributeError, StopIteration, TypeError):
+            dtype = ""
         return SessionState(
             model=self.model_id,
             parameters=self.runtime.param_count(),
@@ -161,6 +167,7 @@ class Session:
             budget_limit=self.budget.max_total,
             has_baseline=self._baseline_logits is not None,
             device=str(self.runtime.device),
+            dtype=dtype,
             quantize=self.quantize,
             has_pending=(
                 self._pending is not None

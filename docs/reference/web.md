@@ -122,7 +122,9 @@ allowlist as every other console operation.
 The **Results** disclosure contains the latest proposal, fail-closed gate
 verdict, checkpoint saving, WSP controls and the transaction activity log. WSP
 supports report audit, session assessment, evidence save, OpenWSP export and
-binding verification. Missing gate metrics still fail closed.
+binding verification. Missing gate metrics still fail closed. The session
+state card reports the resolved device and dtype, so `auto` is visible rather
+than implicit.
 
 ### Local state and languages
 

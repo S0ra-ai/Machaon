@@ -74,6 +74,7 @@ class TestSession(unittest.TestCase):
         state = self.session.state()
         self.assertTrue(state.has_baseline)
         self.assertEqual(state.device, "cpu")
+        self.assertEqual(state.dtype, "float32")
         self.assertEqual(state.edited, [])
 
     def test_propose_does_not_write(self):

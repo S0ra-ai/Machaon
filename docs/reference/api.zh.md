@@ -483,7 +483,7 @@ check_fit(summary, fraction=0.6) -> dict
 session = Session.open(path, dtype="float32", device=None,
                        budget=EditBudget(0.10),
                        quantize=None)  # int4 / int8 通过 QuantoConfig
-session.state() -> SessionState(model, parameters, layers, device,
+session.state() -> SessionState(model, parameters, layers, device, dtype,
                                 edited, budget_total, ...)
 session.baseline(neutral_prompts, corpus_texts=()) -> dict
 session.propose(prompt, target, layer, **solve_kwargs) -> dict   # 求解，不写入

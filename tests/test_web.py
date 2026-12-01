@@ -112,6 +112,7 @@ class FakeSession:
             has_baseline=self._has_baseline,
             quantize=None,
             has_pending=self._pending,
+            dtype="float32",
         )
 
     def baseline(self, prompts, corpus=()):
