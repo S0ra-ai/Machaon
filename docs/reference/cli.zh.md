@@ -64,6 +64,7 @@ JSON 输出包含 `passed`、`accuracy`、`answer_text` 和原始 metrics，人�
 输出 `min_margin`、`observed_min_margin`、`margin_passed` 和 `overall_passed`。
 答案复现但余量门槛失败时，`status` 会变成 `margin_failed`。
 事实列表中的每一行也带同样的状态。
+人类可读输出还会打印实际 `device`；同一份保存字节在 CPU 和 MPS 上的余量可能略有不同。
 
 ## `fetch`
 

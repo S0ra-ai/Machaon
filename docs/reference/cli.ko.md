@@ -67,6 +67,8 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 적용되면 JSON에 `min_margin`, `observed_min_margin`, `margin_passed`,
 `overall_passed`도 포함됩니다. 답이 재현되어도 여유 게이트가 실패하면 `status`가
 `margin_failed`가 됩니다. 사실 목록의 각 행도 같은 상태를 가집니다.
+사람이 읽는 출력은 실제 `device`도 표시합니다. 같은 저장 바이트라도 CPU와
+MPS에서 여유가 조금 다를 수 있습니다.
 
 ## `fetch`
 

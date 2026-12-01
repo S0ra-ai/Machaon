@@ -69,6 +69,8 @@ accuracy alone. The JSON adds `min_margin`, `observed_min_margin`,
 `margin_passed` and `overall_passed` when a policy applies.
 `status` becomes `margin_failed` when the answer reproduced but the margin
 gate failed; each fact in a list carries the same per-row status.
+The human output also prints the resolved `device`; the same saved bytes can
+report a slightly different margin on CPU and MPS.
 
 ## `fetch`
 

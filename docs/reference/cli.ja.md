@@ -68,6 +68,8 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 適用時は JSON に `min_margin`、`observed_min_margin`、`margin_passed`、
 `overall_passed` も含まれます。答えが再現しても余量ゲートに失敗した場合、
 `status` は `margin_failed` になります。事実リストの各行も同じ状態を持ちます。
+通常出力は実際の `device` も表示します。同じ保存バイトでも CPU と MPS で
+余量がわずかに異なることがあります。
 
 ## `fetch`
 

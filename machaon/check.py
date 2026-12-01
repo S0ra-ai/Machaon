@@ -149,10 +149,14 @@ def check_checkpoint(
     session = factory(model_path)
     try:
         result = evaluate_fact(session, prompt, answer)
+        runtime = getattr(session, "runtime", None)
+        device_name = getattr(runtime, "device", None)
     finally:
         session = None
         gc.collect()
     result["model"] = model_path
+    if device_name is not None:
+        result["device"] = str(device_name)
     return apply_margin_gate(result, min_margin)
 
 
@@ -202,7 +206,10 @@ def check_facts(
     factory = session_factory or default_factory
     session = factory(model_path)
     results = []
+    device_name = None
     try:
+        runtime = getattr(session, "runtime", None)
+        device_name = getattr(runtime, "device", None)
         for index, (prompt, answer) in enumerate(normalized, 1):
             result = evaluate_fact(session, prompt, answer)
             result["index"] = index
@@ -211,8 +218,11 @@ def check_facts(
     finally:
         session = None
         gc.collect()
-    return apply_margin_gate({
+    payload = {
         "passed": all(item["passed"] for item in results),
         "model": model_path,
         "facts": results,
-    }, min_margin)
+    }
+    if device_name is not None:
+        payload["device"] = str(device_name)
+    return apply_margin_gate(payload, min_margin)

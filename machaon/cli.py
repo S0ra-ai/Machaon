@@ -1101,6 +1101,8 @@ def _cmd_check(args) -> int:
     elif "facts" in payload:
         print("PASS" if overall else "FAIL")
         print("model    : %s" % payload["model"])
+        if payload.get("device"):
+            print("device   : %s" % payload["device"])
         for item in payload["facts"]:
             value = (item.get("metrics") or {}).get("min_margin")
             row_ok = item["passed"] and (
@@ -1123,6 +1125,8 @@ def _cmd_check(args) -> int:
     else:
         print("PASS" if overall else "FAIL")
         print("model    : %s" % payload["model"])
+        if payload.get("device"):
+            print("device   : %s" % payload["device"])
         print("prompt   : %s" % payload["prompt"])
         print("answer   : %s" % payload["answer_text"])
         print("accuracy : %.3f" % payload["accuracy"])
