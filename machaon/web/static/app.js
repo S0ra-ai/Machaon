@@ -655,6 +655,10 @@
     const accepted = document ? !!payload.accepted : program.model_exists !== false;
     const status = document ? String(payload.status || "unknown")
       : (program.model_exists === false ? "not downloaded" : "ready");
+    const failedStatus = [
+      "margin_failed", "verification_failed", "rejected", "error",
+      "budget_exhausted", "stopped",
+    ].includes(status);
     const rows = facts.map((fact, index) => {
       const check = byIndex[index + 1];
       const ok = check
@@ -732,7 +736,8 @@
     }
     card.className = "evidence-card";
     card.innerHTML =
-      '<div class="teach-status"><strong>' +
+      '<div class="teach-status"><strong' +
+      (failedStatus ? ' class="bad"' : "") + ">" +
       escapeHtml(t(document ? "program.runStatus" : "program.planStatus",
         { status: programLabel(status) })) +
       '</strong><span class="badge ' + (accepted ? "live" : "quiet") + '">' +
@@ -1782,11 +1787,13 @@
         $("#teachManyOut").value = result.result.out_dir;
       }
       addTimelineEvent("teach_many", t("timeline.teachMany"),
-        (result && result.result && result.result.status) || "", "ok");
+        (result && result.result
+          ? teachLabel(result.result.status) : ""), "ok");
     } else if (kind === "program_run") {
       renderProgram(result);
       addTimelineEvent("program", t("timeline.program"),
-        (result && result.status) || "", result && result.accepted ? "ok" : "err");
+        (result ? programLabel(result.status) : ""),
+        result && result.accepted ? "ok" : "err");
     } else if (kind === "program_verify") {
       renderProgramVerification(result);
       addTimelineEvent("program", t("timeline.programVerify"),
