@@ -45,7 +45,7 @@ Claude Desktop（`claude_desktop_config.json`）：
 | `audit_edit(base_path, edit_dir, max_rel_norm)` | OpenWSP v1 編集を base と照合し、ドリフトを再計算 |
 | `apply_delta(base_path, tensor, delta_path, out_dir)` | 1 つの `.npy` delta を 1 tensor に適用し、新しいチェックポイントを書く |
 | `gate(metrics)` | ゲートを適用。欠損指標は失敗 |
-| `check_saved(model, sentence, prompt, answer, facts, dtype, device, quantize)` | 保存済みチェックポイントを読み直し、共有 session なしで 1 つまたは複数の事実を評価 |
+| `check_saved(model, sentence, prompt, answer, facts, min_margin, dtype, device, quantize)` | 保存済みチェックポイントを読み直し、共有 session なしで 1 つまたは複数の事実を評価。既定の `min_margin=0.25` は下回ると失敗 |
 | `plan_program(path)` | モデルを読み込まず、プログラム解析とモデル/出力/ダウンロードの準備情報を返す |
 | `run_program(path, verify, out, report_out)` | 出力/レポートの上書きを指定でき、保存バイトと全事実を検証しながら実行 |
 | `verify_program_report(path, program_path, check_model, checkpoint)` | レポートの内容アドレス、任意のプログラムハッシュ、任意の保存バイト事実を検証 |
@@ -53,7 +53,8 @@ Claude Desktop（`claude_desktop_config.json`）：
 
 Header/evidence ツールは `machaon.tools` の普通の関数に、`check_saved` は
 `machaon.check` に委譲します。後者は重みを読み直しますが、共有 session は開かず
-変更しません。`plan_program` は解析と副作用なしの準備検査のみで、CLI/Web の plan と
+変更しません。既定の 0.25 余量ゲートは脆い保存回答を `overall_passed: false` にし、
+`min_margin=0` を渡すと accuracy だけで報告します。`plan_program` は解析と副作用なしの準備検査のみで、CLI/Web の plan と
 同じモデル、出力、レポートパス、starter ダウンロード情報を返します。`run_program` は
 CLI/Web と同じ実行器と
 保存バイト検証を使います。`verify_program_report` は破損・改変されたレポートに対して

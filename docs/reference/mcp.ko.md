@@ -45,7 +45,7 @@ Claude Desktop(`claude_desktop_config.json`):
 | `audit_edit(base_path, edit_dir, max_rel_norm)` | OpenWSP v1 편집을 base와 대조하고 드리프트 재계산 |
 | `apply_delta(base_path, tensor, delta_path, out_dir)` | 하나의 `.npy` delta를 한 tensor에 적용하고 새 체크포인트 작성 |
 | `gate(metrics)` | 게이트 적용. 누락 지표는 실패 |
-| `check_saved(model, sentence, prompt, answer, facts, dtype, device, quantize)` | 저장된 체크포인트를 다시 읽고 공유 session 없이 하나 또는 여러 사실 평가 |
+| `check_saved(model, sentence, prompt, answer, facts, min_margin, dtype, device, quantize)` | 저장된 체크포인트를 다시 읽고 공유 session 없이 하나 또는 여러 사실 평가. 기본 `min_margin=0.25` 미달 시 실패 |
 | `plan_program(path)` | 모델을 읽지 않고 프로그램을 파싱하고 모델/출력/다운로드 준비 정보를 반환 |
 | `run_program(path, verify, out, report_out)` | 출력/보고서 경로를 덮어쓸 수 있으며 저장 바이트와 모든 사실을 검증 |
 | `verify_program_report(path, program_path, check_model, checkpoint)` | 보고서 내용 주소, 선택적 프로그램 해시, 선택적 저장 바이트 사실 검증 |
@@ -53,7 +53,8 @@ Claude Desktop(`claude_desktop_config.json`):
 
 Header/evidence 도구는 `machaon.tools`에, `check_saved`는 `machaon.check`에
 위임합니다. 후자는 가중치를 다시 읽지만 공유 session을 열거나 수정하지 않습니다.
-`plan_program`은 파싱과 부작용 없는 준비 검사만 하며 CLI/Web plan과 같은 모델, 출력,
+기본 0.25 여유 게이트는 취약한 저장 답변을 `overall_passed: false`로 표시하며,
+`min_margin=0`을 주면 정확도만 보고합니다. `plan_program`은 파싱과 부작용 없는 준비 검사만 하며 CLI/Web plan과 같은 모델, 출력,
 보고서 경로, starter 다운로드 정보를 반환합니다. `run_program`은 CLI/Web과 같은 실행기와
 저장 바이트 검증을 사용합니다. `verify_program_report`는 손상되거나 변조된 보고서에 예외를
 전달하지 않고 `{"valid": false, "error": ...}`를 반환합니다. 서버는 29개 도구를

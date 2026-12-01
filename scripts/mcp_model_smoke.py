@@ -84,8 +84,10 @@ async def run(args) -> int:
                     "PASS" if checked.get("passed") else "FAIL",
                     checked.get("answer_text"),
                     "margin", margin,
+                    "gate",
+                    "PASS" if checked.get("margin_passed") else "FAIL",
                 )
-                return 0 if checked.get("passed") else 1
+                return 0 if checked.get("overall_passed") else 1
 
 
 def main() -> int:

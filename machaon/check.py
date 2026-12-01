@@ -8,8 +8,47 @@ from typing import Any, Callable, Dict, Optional, Sequence
 from .intent import parse_intent
 
 __all__ = [
-    "evaluate_fact", "check_checkpoint", "check_facts", "min_checked_margin",
+    "apply_margin_gate", "evaluate_fact", "check_checkpoint", "check_facts",
+    "min_checked_margin",
 ]
+
+
+def apply_margin_gate(
+    payload: Dict[str, Any], required: Optional[float] = None
+) -> Dict[str, Any]:
+    """Attach the margin gate shared by the CLI, MCP server and Web console.
+
+    ``required=None`` keeps the accuracy verdict as the overall result. A
+    required margin must be present on every fact; a missing margin fails
+    closed instead of passing by default.
+    """
+    passed = bool(payload.get("passed"))
+    if required is None:
+        payload["overall_passed"] = passed
+        return payload
+    required = float(required)
+    values = []
+    facts = payload.get("facts")
+    if isinstance(facts, list):
+        expected = len(facts)
+        for item in facts:
+            if isinstance(item, dict):
+                value = (item.get("metrics") or {}).get("min_margin")
+                if value is not None:
+                    values.append(float(value))
+    else:
+        expected = 1
+        value = (payload.get("metrics") or {}).get("min_margin")
+        if value is not None:
+            values.append(float(value))
+    gate = bool(values) and len(values) == expected and all(
+        value >= required for value in values
+    )
+    payload["min_margin"] = required
+    payload["observed_min_margin"] = min(values) if values else None
+    payload["margin_passed"] = gate
+    payload["overall_passed"] = passed and gate
+    return payload
 
 
 def min_checked_margin(payload: Dict[str, Any]) -> Optional[float]:
@@ -63,9 +102,14 @@ def check_checkpoint(
     dtype: str = "auto",
     device: Optional[str] = None,
     quantize: Optional[str] = None,
+    min_margin: Optional[float] = None,
     session_factory: Optional[Callable[[str], Any]] = None,
 ) -> Dict[str, Any]:
-    """Load a saved checkpoint, evaluate one fact, and release the session."""
+    """Load a saved checkpoint, evaluate one fact, and release the session.
+
+    ``min_margin`` adds the same saved-byte gate as the Web console; when it is
+    omitted the result reports accuracy only.
+    """
     if sentence:
         intent = parse_intent(sentence)
         prompt, answer = intent.prompt, intent.answer
@@ -94,7 +138,7 @@ def check_checkpoint(
         session = None
         gc.collect()
     result["model"] = model_path
-    return result
+    return apply_margin_gate(result, min_margin)
 
 
 def check_facts(
@@ -104,9 +148,14 @@ def check_facts(
     dtype: str = "auto",
     device: Optional[str] = None,
     quantize: Optional[str] = None,
+    min_margin: Optional[float] = None,
     session_factory: Optional[Callable[[str], Any]] = None,
 ) -> Dict[str, Any]:
-    """Load one checkpoint and evaluate a fact list against it."""
+    """Load one checkpoint and evaluate a fact list against it.
+
+    ``min_margin`` requires every fact to keep that target-logit margin; a
+    missing margin fails the gate.
+    """
     from .teach_many import load_facts
 
     if isinstance(facts, (str, Path)):
@@ -147,8 +196,8 @@ def check_facts(
     finally:
         session = None
         gc.collect()
-    return {
+    return apply_margin_gate({
         "passed": all(item["passed"] for item in results),
         "model": model_path,
         "facts": results,
-    }
+    }, min_margin)

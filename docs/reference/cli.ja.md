@@ -62,7 +62,8 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 元の metrics を含み、通常出力は `PASS` / `FAIL` です。`--facts` は
 チェックポイントを一度だけ読み、各事実を検証します。1 つでも失敗すると終了コード 1 です。
 `--min-margin 0.25` は全事実に 0.25 以上の目標 logit 余量も要求し、余量が
-欠けても失敗します。
+欠けても失敗します。ポリシー指定時は JSON に `min_margin`、
+`observed_min_margin`、`margin_passed`、`overall_passed` も含まれます。
 
 ## `fetch`
 

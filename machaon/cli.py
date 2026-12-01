@@ -1112,6 +1112,7 @@ def _cmd_check(args) -> int:
                 dtype=args.dtype,
                 device=args.device,
                 quantize=args.quantize,
+                min_margin=args.min_margin,
             )
         else:
             payload = check_checkpoint(
@@ -1122,34 +1123,17 @@ def _cmd_check(args) -> int:
                 dtype=args.dtype,
                 device=args.device,
                 quantize=args.quantize,
+                min_margin=args.min_margin,
             )
     except ImportError as exc:
         return _error(_runtime_hint(exc))
     except (OSError, RuntimeError, TypeError, ValueError, IntentError) as exc:
         return _error(str(exc))
     passed = bool(payload["passed"])
-    margin_values = []
-    if "facts" in payload:
-        for item in payload["facts"]:
-            value = (item.get("metrics") or {}).get("min_margin")
-            if value is not None:
-                margin_values.append(float(value))
-    else:
-        value = (payload.get("metrics") or {}).get("min_margin")
-        if value is not None:
-            margin_values.append(float(value))
-    margin_gate = None
-    if args.min_margin is not None:
-        required = float(args.min_margin)
-        expected = len(payload.get("facts", ())) if "facts" in payload else 1
-        margin_gate = (
-            len(margin_values) == expected
-            and all(value >= required for value in margin_values)
-        )
-        payload["min_margin"] = required
-        payload["margin_passed"] = margin_gate
-    overall = passed and margin_gate is not False
-    payload["overall_passed"] = overall
+    margin_gate = (
+        payload.get("margin_passed") if args.min_margin is not None else None
+    )
+    overall = bool(payload.get("overall_passed", passed))
     if args.json:
         print(json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True))
     elif "facts" in payload:

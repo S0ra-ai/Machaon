@@ -267,13 +267,20 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The Web fact-check card and MCP `check_saved` now apply the same 0.25
+  saved-byte margin policy as teaching: a saved answer that reproduces below
+  the policy reports `overall_passed: false`. `check_saved(min_margin=0)`
+  keeps the accuracy-only verdict, and `machaon.check.apply_margin_gate` is the
+  one shared gate behind all three surfaces. Results add
+  `observed_min_margin`, and the Web card reports `FAIL · margin short` in red
+  with the match rate demoted to a detail.
 - The Web fact-check card shows the target-logit margin, and FIRST EDIT keeps a
   saved answer non-green when it reproduces below the 0.25 margin policy.
 - `machaon check` and the saved-byte verification lines now print the target-logit
   margin when available, so a fragile pass is visible before deployment.
 - `machaon program-verify --check-model` reports the smallest saved-byte margin
-  and whether it meets the program's `min_margin` policy, without turning a low
-  margin into a hard failure.
+  and fails when it falls below the program's `min_margin` policy;
+  `--no-margin-gate` reports the shortfall without failing.
 - `machaon program-verify` also displays the margin recorded in the report when
   no model is loaded, so a report can be triaged before paying for a reload.
 - The Web session state card reports the resolved model dtype alongside the

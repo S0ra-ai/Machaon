@@ -504,8 +504,9 @@ class WebService:
         dtype: str = "auto",
         device: Optional[str] = None,
         quantize: Optional[str] = None,
+        min_margin: Optional[float] = None,
     ) -> Dict[str, Any]:
-        """Evaluate one fact against a saved checkpoint without editing it."""
+        """Evaluate a saved checkpoint; ``min_margin`` applies the shared gate."""
         resolved = self.policy.require_existing(path)
         if quantize is not None and dtype != "auto":
             raise ValueError("quantize requires dtype='auto'")
@@ -530,7 +531,7 @@ class WebService:
         else:
             pairs = [(prompt, answer)]
 
-        from ..check import evaluate_fact
+        from ..check import apply_margin_gate, evaluate_fact
 
         current = self.state() if self.session is not None else {"ready": False}
         owned = False
@@ -568,18 +569,18 @@ class WebService:
                     item["index"] = index
                     item["model"] = resolved
                     results.append(item)
-                return {
+                return apply_margin_gate({
                     "passed": all(item["passed"] for item in results),
                     "model": resolved,
                     "facts": results,
-                }
+                }, min_margin)
             result = evaluate_fact(session, pairs[0][0], pairs[0][1])
         finally:
             if owned:
                 session = None
 
         result["model"] = resolved
-        return result
+        return apply_margin_gate(result, min_margin)
 
     # -- portable programs ---------------------------------------------
 

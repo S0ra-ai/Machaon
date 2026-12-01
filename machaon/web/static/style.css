@@ -484,6 +484,7 @@ button.danger:hover:not(:disabled) { background: var(--danger-soft); }
 }
 .badge.live { border-color: color-mix(in srgb, var(--ok) 35%, var(--line)); color: var(--ok); }
 .badge.quiet { color: color-mix(in srgb, var(--text) 74%, var(--bg)); }
+.badge.bad { border-color: color-mix(in srgb, var(--danger) 35%, var(--line)); color: var(--danger); }
 
 .models-list {
   display: grid;
@@ -552,6 +553,7 @@ button.danger:hover:not(:disabled) { background: var(--danger-soft); }
   margin-bottom: 10px;
 }
 .teach-status strong, .verdict strong { font-size: 13px; font-weight: 650; }
+.teach-status strong.bad { color: var(--danger); }
 .verdict.pass strong { color: var(--ok); }
 .verdict.fail strong { color: var(--danger); }
 .teach-summary { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
@@ -566,6 +568,7 @@ button.danger:hover:not(:disabled) { background: var(--danger-soft); }
   font-size: 11px;
 }
 .teach-grid strong { color: var(--text); font-weight: 500; white-space: pre-wrap; }
+.teach-grid strong.bad { color: var(--danger); }
 .teach-steps { display: grid; gap: 6px; margin-top: 10px; }
 .teach-step { padding: 9px; border: 1px solid var(--line); border-radius: 7px; }
 .teach-step.ok { border-color: color-mix(in srgb, var(--ok) 28%, var(--line)); }
@@ -574,7 +577,7 @@ button.danger:hover:not(:disabled) { background: var(--danger-soft); }
 .teach-step-head strong { overflow-wrap: anywhere; font: 500 11px var(--mono); }
 .teach-step-head .tiny { margin-left: auto; }
 .teach-step-meta { margin: 5px 0 0; color: var(--quiet); font-size: 11px; }
-.teach-warning { margin: 6px 0 0; color: var(--danger); font-size: 12px; }
+.teach-warning { margin: 6px 0 0; color: var(--danger); font-size: 13px; line-height: 1.45; }
 .teach-notes { margin: 8px 0; padding-left: 18px; color: var(--muted); font-size: 12px; }
 .check-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .check-chip {

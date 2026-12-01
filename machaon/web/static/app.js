@@ -331,6 +331,17 @@
     return String(value);
   }
 
+  function pct(value) {
+    if (value === null || value === undefined || value === "") return "—";
+    const number = Number(value);
+    if (!Number.isFinite(number)) return String(value);
+    const percent = number * 100;
+    const rounded = Math.round(percent);
+    return (Math.abs(percent - rounded) < 0.05
+      ? String(rounded)
+      : percent.toFixed(1)) + "%";
+  }
+
   function escapeHtml(value) {
     return String(value)
       .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -530,21 +541,42 @@
       card.textContent = t("check.empty");
       return;
     }
-    const passed = !!result.passed;
+    const passed = result.overall_passed !== undefined
+      ? !!result.overall_passed
+      : !!result.passed;
+    const policy = result.min_margin;
+    const marginFailed = result.margin_passed === false;
+    const statusKey = passed ? "check.pass"
+      : (marginFailed ? "check.marginFail" : "check.fail");
+    const badgeText = marginFailed
+      ? t("check.marginShort")
+      : t("check.accuracy") + " " + pct(result.accuracy);
+    const marginWarning = marginFailed
+      ? '<p class="teach-warning">' +
+        escapeHtml(t("check.marginBelowPolicy", {
+          margin: fmt(result.observed_min_margin),
+          policy: fmt(policy),
+        })) +
+        "</p>"
+      : "";
     card.className = "evidence-card teach-result";
     if (result.facts) {
       const rows = result.facts.map((item) => {
-        const ok = !!item.passed;
+        const low = policy !== undefined && (
+          !item.metrics || item.metrics.min_margin === undefined ||
+          Number(item.metrics.min_margin) < Number(policy)
+        );
+        const ok = !!item.passed && !low;
         return '<div class="teach-step ' + (ok ? "ok" : "bad") + '">' +
           '<div class="teach-step-head"><span class="check-chip ' +
           (ok ? "ok" : "bad") + '">' + escapeHtml(item.index) +
           "</span><strong>" + escapeHtml(item.prompt || "") + " → " +
           escapeHtml(item.answer_text || item.answer || "") +
           '</strong><span class="tiny">' +
-          escapeHtml(item.passed ? t("check.pass") : t("check.fail")) +
+          escapeHtml(ok ? t("check.pass") : t("check.fail")) +
           "</span></div>" +
           '<p class="teach-step-meta mono">' +
-          escapeHtml(t("check.accuracy")) + " " + escapeHtml(fmt(item.accuracy)) +
+          escapeHtml(t("check.accuracy")) + " " + escapeHtml(pct(item.accuracy)) +
           (item.metrics && item.metrics.min_margin !== undefined
             ? " · " + escapeHtml(t("check.margin")) + " " +
               escapeHtml(fmt(item.metrics.min_margin))
@@ -552,27 +584,36 @@
           "</p></div>";
       }).join("");
       card.innerHTML =
-        '<div class="teach-status"><strong>' +
-        escapeHtml(t(passed ? "check.pass" : "check.fail")) +
-        '</strong><span class="badge ' + (passed ? "live" : "quiet") + '">' +
+        '<div class="teach-status"><strong' +
+        (passed ? "" : ' class="bad"') + ">" +
+        escapeHtml(t(statusKey)) +
+        '</strong><span class="badge ' + (passed ? "live" : "bad") + '">' +
         escapeHtml(t("check.factCount", { n: result.facts.length })) +
         "</span></div>" +
+        marginWarning +
         '<div class="teach-steps">' + rows + "</div>";
       return;
     }
     card.innerHTML =
-      '<div class="teach-status"><strong>' +
-      escapeHtml(t(passed ? "check.pass" : "check.fail")) +
-      '</strong><span class="badge ' + (passed ? "live" : "quiet") + '">' +
-      escapeHtml(t("check.accuracy")) + " " + escapeHtml(fmt(result.accuracy)) +
+      '<div class="teach-status"><strong' +
+      (passed ? "" : ' class="bad"') + ">" +
+      escapeHtml(t(statusKey)) +
+      '</strong><span class="badge ' + (passed ? "live" : "bad") + '">' +
+      escapeHtml(badgeText) +
       "</span></div>" +
+      marginWarning +
       '<div class="teach-grid">' +
       "<span>" + escapeHtml(t("teach.prompt")) + "<br><strong>" +
       escapeHtml(result.prompt || "—") + "</strong></span>" +
       "<span>" + escapeHtml(t("check.answer")) + "<br><strong>" +
       escapeHtml(result.answer_text || result.answer || "—") + "</strong></span>" +
+      (marginFailed
+        ? "<span>" + escapeHtml(t("check.accuracy")) + "<br><strong>" +
+          escapeHtml(pct(result.accuracy)) + "</strong></span>"
+        : "") +
       (result.metrics && result.metrics.min_margin !== undefined
-        ? "<span>" + escapeHtml(t("check.margin")) + "<br><strong>" +
+        ? "<span>" + escapeHtml(t("check.margin")) + "<br><strong" +
+          (marginFailed ? ' class="bad"' : "") + ">" +
           escapeHtml(fmt(result.metrics.min_margin)) + "</strong></span>"
         : "") +
       "</div>" +

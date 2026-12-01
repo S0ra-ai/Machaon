@@ -69,7 +69,8 @@ After an apply, the output field and **Save** action appear. Saving writes a new
 checkpoint; **Open saved** closes the edited session, opens the saved bytes and
 rechecks the taught answer before clearing the sentence for another fact. If
 the answer works but its target-logit margin is below 0.25, the card says so
-and keeps the status non-green; the fact-check card also shows that margin. A
+and keeps the status non-green; the fact-check card applies the same 0.25
+policy, so a fragile saved answer is reported as `FAIL`. A
 session that is already open can be taught directly from the same card; starter
 and device selectors disappear when they no longer affect the run.
 
@@ -87,7 +88,8 @@ when the download finishes.
 
 The **Verify a fact** subsection reloads the selected checkpoint, evaluates one
 prompt/answer or one fact per line, and reports PASS/FAIL with each answer and
-accuracy. It calls `/api/check` and never edits the session.
+its match rate and target-logit margin. The default 0.25 margin policy marks a
+fragile answer `FAIL`. It calls `/api/check` and never edits the session.
 
 ### Edit
 

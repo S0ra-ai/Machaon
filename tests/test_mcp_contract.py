@@ -92,6 +92,34 @@ class TestRegistration(unittest.TestCase):
         for name, fn in server.tools.items():
             self.assertTrue((fn.__doc__ or "").strip(), "%s has no docstring" % name)
 
+    def test_check_saved_applies_the_margin_gate(self):
+        with FakeMCPModules():
+            server = build_server()
+
+        class LowMarginSession:
+            def evaluate(self, prompts, targets):
+                return {"accuracy": 1.0, "n": len(prompts), "min_margin": 0.1}
+
+        with mock.patch(
+            "machaon.session.Session.open",
+            return_value=LowMarginSession(),
+        ):
+            result = server.tools["check_saved"]("toy", sentence="a -> b")
+        self.assertTrue(result["passed"])
+        self.assertFalse(result["margin_passed"])
+        self.assertFalse(result["overall_passed"])
+        self.assertEqual(result["min_margin"], 0.25)
+
+        with mock.patch(
+            "machaon.session.Session.open",
+            return_value=LowMarginSession(),
+        ):
+            result = server.tools["check_saved"](
+                "toy", sentence="a -> b", min_margin=0.0
+            )
+        self.assertTrue(result["margin_passed"])
+        self.assertTrue(result["overall_passed"])
+
     def test_session_tools_refuse_without_a_model(self):
         with FakeMCPModules():
             server = build_server()

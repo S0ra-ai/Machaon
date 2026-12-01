@@ -139,9 +139,10 @@ def create_server():
     def check_saved(model: str, sentence: Optional[str] = None,
                     prompt: Optional[str] = None, answer: Optional[str] = None,
                     facts: Optional[List[str]] = None,
+                    min_margin: Optional[float] = 0.25,
                     dtype: str = "auto", device: Optional[str] = None,
                     quantize: Optional[str] = None) -> Dict[str, Any]:
-        """Evaluate one fact against a saved checkpoint without opening a session."""
+        """Evaluate a saved checkpoint; the default 0.25 margin gate fails closed."""
         from .check import check_checkpoint, check_facts
 
         try:
@@ -152,6 +153,7 @@ def create_server():
                     dtype=dtype,
                     device=device,
                     quantize=quantize,
+                    min_margin=min_margin,
                 )
             return check_checkpoint(
                 model,
@@ -161,6 +163,7 @@ def create_server():
                 dtype=dtype,
                 device=device,
                 quantize=quantize,
+                min_margin=min_margin,
             )
         except Exception as exc:
             return {"error": str(exc)}

@@ -472,6 +472,9 @@ class TestWebApp(unittest.TestCase):
         self.assertTrue(job["result"]["passed"])
         self.assertEqual(job["result"]["accuracy"], 1.0)
         self.assertEqual(job["result"]["answer_text"], " Paris")
+        # The toy session reports no margin, so the default policy fails closed.
+        self.assertFalse(job["result"]["margin_passed"])
+        self.assertFalse(job["result"]["overall_passed"])
 
     def test_check_endpoint_evaluates_a_fact_list(self):
         response = self.client.post(

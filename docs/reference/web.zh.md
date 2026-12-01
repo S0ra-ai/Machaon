@@ -63,8 +63,9 @@ The Eiffel Tower is in the city of -> Rome
 文件和字节进度；**下载后打开** 会在下载完成后开启会话。
 
 **验证事实** 会重新加载选中的检查点，评估一个 prompt/answer 或每行一条事实，
-并显示 PASS/FAIL、答案、准确率和目标 logit 余量。若保存后的答案仍正确但余量低于
-0.25，FIRST EDIT 卡片会明确提示并保持非绿色状态。它调用 `/api/check`，不会修改会话。
+并显示 PASS/FAIL、答案、匹配率和目标 logit 余量。若保存后的答案仍正确但余量低于
+0.25，FIRST EDIT 卡片会明确提示并保持非绿色状态；验证卡片沿用同一 0.25 策略，
+脆弱答案显示为 FAIL。它调用 `/api/check`，不会修改会话。
 
 ### 编辑
 

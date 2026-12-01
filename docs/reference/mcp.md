@@ -57,14 +57,16 @@ restart. Model-level tools share one explicitly opened `Session`.
 | `plan_surgery(failure_type, layer_scores, patch_report, module_suffix, max_rel_norm, min_score)` | choose edit / diagnose / do-not-edit from failure and site evidence |
 | `diagnose_failure(base, headroom, mechanism, target_metric, min_target_gap, min_mechanism_gap)` | classify obstruction vs capability gap without editing |
 | `parse_intent(sentence)` | compile a plain-language teaching request into an exact contract |
-| `check_saved(model, sentence, prompt, answer, facts, dtype, device, quantize)` | reload a saved checkpoint and evaluate one fact or a fact list without a shared session |
+| `check_saved(model, sentence, prompt, answer, facts, min_margin, dtype, device, quantize)` | reload a saved checkpoint and evaluate one fact or a fact list without a shared session; the default `min_margin=0.25` fails closed |
 | `plan_program(path)` | parse a portable `.machaon` text/JSON program and return model/output/download preflight without loading a model |
 | `run_program(path, verify, out, report_out)` | run a portable program with optional output/report overrides and saved-byte verification |
 | `verify_program_report(path, program_path, check_model, checkpoint)` | verify a report's content address, optional program hash, and optional saved-byte facts |
 
 Header and evidence tools delegate to plain functions in `machaon.tools`.
 `check_saved` delegates to `machaon.check`, loads weights but never opens or
-changes the shared session. `plan_program` is header-only and reports the same
+changes the shared session. Its default 0.25 margin gate marks a fragile saved
+answer as `overall_passed: false`; pass `min_margin=0` to report accuracy alone.
+`plan_program` is header-only and reports the same
 model, output, report-path and starter-download preflight as the CLI/Web plan;
 `run_program` delegates to the same program runner as the CLI and Web console,
 including its saved-byte verification. `verify_program_report` returns
