@@ -1346,6 +1346,16 @@ def _cmd_program(args) -> int:
                 item.get("index", 0), item.get("prompt", ""),
                 item.get("answer", ""),
             ))
+        margin = result.verification.get("min_margin")
+        required = result.verification.get("margin_required")
+        if required is not None:
+            print("margin     : %s (required %.3f)" % (
+                "%.3f" % float(margin) if margin is not None else "missing",
+                float(required),
+            ))
+            print("margin gate: %s" % (
+                "PASS" if result.verification.get("margin_passed") else "FAIL"
+            ))
     elif result.status != "verification_skipped":
         print("verified   : not run")
     print("report     : %s" % (result.report_path or "not written"))

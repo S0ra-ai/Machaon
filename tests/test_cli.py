@@ -352,6 +352,48 @@ class TestCli(unittest.TestCase):
         self.assertIn("panel_top1", out)
         self.assertIn("[0.5]", out)
 
+    def test_program_prints_a_low_margin_gate(self):
+        class FakeRun:
+            status = "margin_failed"
+            accepted = False
+            summary = "saved facts fell below the margin policy"
+            model_fetched = False
+            report_path = None
+            report_sha256 = None
+            verification = {
+                "passed": True,
+                "margin_passed": False,
+                "min_margin": 0.125,
+                "margin_required": 0.25,
+                "facts": [{"index": 1, "passed": True}],
+            }
+            run = {
+                "applied": 1,
+                "rejected": 0,
+                "already_true": 0,
+                "final": "/tmp/out/final",
+                "steps": [{"index": 1, "status": "applied"}],
+            }
+
+            def to_dict(self):
+                return {"run": self.run}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "lesson.machaon"
+            path.write_text(
+                "model: ./base\noutput: ./edited\n"
+                "teach: The capital is -> Paris\n",
+                encoding="utf-8",
+            )
+            with mock.patch(
+                "machaon.program.run_program", return_value=FakeRun()
+            ):
+                code, out, _ = run("program", str(path))
+        self.assertEqual(code, 1)
+        self.assertIn("verified   : PASS", out)
+        self.assertIn("margin     : 0.125 (required 0.250)", out)
+        self.assertIn("margin gate: FAIL", out)
+
     def test_program_report_verification(self):
         from machaon.program import parse_program, write_program_report
 

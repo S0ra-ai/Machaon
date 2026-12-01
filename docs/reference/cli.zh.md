@@ -223,7 +223,7 @@ machaon program ./lesson.json --out ./models/experiment-2
 默认逐条打印进度，`--quiet` 可关闭；`--report-out PATH` 可把程序报告写到指定文件，
 而不是 `<output>/program-report.json`。
 运行被拒时，人类可读输出会展开失败的 target、budget、panel 或 KL 检查及记录的原因，
-而不只是打印 `rejected`。
+而不只是打印 `rejected`。保存字节复验后还会打印最小余量以及是否满足程序策略。
 
 退出码：`0` 表示计划合法或运行通过复验，`1` 表示编辑被拒、复验失败或余量不足，
 `2` 表示程序格式或模型错误。答案复现但保存后余量低于程序 `min_margin` 时状态为

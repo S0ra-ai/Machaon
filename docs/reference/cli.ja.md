@@ -239,7 +239,8 @@ machaon program ./lesson.json --out ./models/experiment-2
 `--report-out PATH` はプログラムレポートを `<output>/program-report.json` ではなく
 指定したファイルへ書き出します。
 実行が拒否された場合、人間向け出力は `rejected` だけでなく、失敗した target、budget、
-panel、KL チェックと記録された理由を展開します。
+panel、KL チェックと記録された理由を展開します。保存バイト検証後は最小余量と
+プログラムポリシーへの適合も表示します。
 
 終了コードは、`0` が有効な計画または検証済みの実行、`1` が拒否／検証失敗／
 余量不足、`2` がプログラム形式またはモデルエラーです。答えは再現しても保存後の

@@ -319,6 +319,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `machaon program` now prints the saved margin and the margin gate after
+  verification, so a `margin_failed` run says which policy it missed.
 - `machaon check --facts` now prints each fact's margin and marks the exact row
   that falls below the policy, instead of only failing the aggregate.
 - Missing-checkpoint errors and the FAQ now point to the installed

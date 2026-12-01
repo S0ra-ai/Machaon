@@ -251,7 +251,8 @@ whole plan or run for another tool. Per-fact progress is printed by default;
 chosen file instead of `<output>/program-report.json`.
 When a run is rejected, the human-readable output expands the failed checks
 (target, budget, panel or KL) and the recorded reason instead of only printing
-`rejected`.
+`rejected`. After a saved-byte check it also prints the smallest margin and
+whether it met the program policy.
 
 Exit codes are `0` for a verified/applied program (or a valid plan), `1` for a
 rejected, verification-failed, or low-margin run, and `2` for a malformed
