@@ -195,14 +195,44 @@ def first_edit(
     else:
         prefix = ""
     verified_ok = verification is None or bool(verification.get("passed"))
+    saved_margin = None
+    margin_required = float(policy.min_margin)
+    if verification is not None:
+        from .check import min_checked_margin
+
+        saved_margin = min_checked_margin(verification)
+        verification["min_margin"] = saved_margin
+        verification["margin_required"] = margin_required
+        verification["margin_passed"] = (
+            saved_margin is not None and saved_margin >= margin_required
+        )
     status = result.status
     if result.status == "applied" and verification is not None and not verified_ok:
         status = "verification_failed"
+    elif (
+        result.status == "applied"
+        and verification is not None
+        and verified_ok
+        and not verification["margin_passed"]
+    ):
+        status = "margin_failed"
     if status == "verification_failed":
         summary = (
             "%sapplied the fact and saved %s, but reloading those bytes did "
             "not reproduce the answer. Do not deploy this checkpoint before "
             "inspecting it." % (prefix, final)
+        )
+    elif status == "margin_failed":
+        summary = (
+            "%sapplied the fact and saved %s, and the answer reproduced, but "
+            "its saved margin (%s) is below the required %.3f. Do not deploy "
+            "this checkpoint without inspecting it."
+            % (
+                prefix,
+                final,
+                "missing" if saved_margin is None else "%.3f" % saved_margin,
+                margin_required,
+            )
         )
     elif result.status == "applied":
         if final:

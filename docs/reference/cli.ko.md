@@ -38,7 +38,8 @@ machaon first --program-out ./first.machaon
 `program-new` 명령도 출력합니다.
 저장 후 `first`는 기록한 체크포인트를 다시 읽어 사실을 재확인합니다. summary와
 `verified:` 줄이 `PASS`/`FAIL`을 보여 주며, 저장 뒤 답하지 못하면
-`verification_failed`로 종료 코드 1이 됩니다. `--no-verify-saved`로 두 번째
+`verification_failed`로 종료 코드 1이 됩니다. 답은 재현되지만 여유가 정책보다
+작으면 `margin_failed`로 종료 코드 1입니다. `--no-verify-saved`로 두 번째
 로딩을 건너뛸 수 있습니다.
 
 ## `check`
@@ -156,7 +157,8 @@ python -m machaon.cli teach --model ./models/Qwen2.5-0.5B \
 
 저장 후 `teach`는 기록한 체크포인트를 다시 읽어 사실을 재확인합니다.
 `verified:` 줄이 `PASS`/`FAIL`, `verified margin`이 저장된 사실의 최소 목표 logit
-여유를 보고하며, 실패하면 상태가 `verification_failed`가 되고 종료 코드 1입니다. float32로 푼 편집을 bfloat16
+여유를 보고하며, 실패하면 상태가 `verification_failed`가 되고, 답은 재현되지만
+`--min-margin`보다 여유가 작으면 `margin_failed`로 종료 코드 1입니다. float32로 푼 편집을 bfloat16
 체크포인트에 쓴 경우처럼 저장 dtype에서 여유가 사라지는 문제를 잡습니다.
 
 `--out`, `--evidence-out`, `--edit-out` 대상이 이미 있으면 이전 산출물을 덮어쓰지 않도록 거부합니다.

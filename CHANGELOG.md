@@ -297,6 +297,9 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `machaon first` and `machaon teach` now treat an accurately reproduced
+  saved answer with a margin below policy as `margin_failed`, instead of a
+  green success.
 - `machaon teach` now reloads the saved checkpoint and re-checks the taught
   fact by default. A saved edit whose margin does not survive the checkpoint's
   storage dtype is reported as `verification_failed` and exits 1 instead of

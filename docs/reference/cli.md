@@ -36,7 +36,9 @@ without the file.
 
 After saving, `first` reloads the written checkpoint and checks the taught fact
 again. The summary and a `verified:` line report `PASS`/`FAIL`; a saved
-checkpoint that no longer answers exits 1 with status `verification_failed`.
+checkpoint that no longer answers exits 1 with status `verification_failed`; a
+checkpoint that answers but keeps less than the policy margin exits 1 with
+`margin_failed`.
 Pass `--no-verify-saved` to skip that second load.
 
 ## `check`
@@ -164,7 +166,8 @@ or the saved bytes failed verification, `2` malformed input or model error.
 After saving, `teach` reloads the written checkpoint and checks the fact again.
 The `verified:` line reports `PASS`/`FAIL` and `verified margin` reports the
 smallest target-logit margin among the saved facts; a failed reload sets the
-status to `verification_failed` and exits 1. This catches edits whose margin does not
+status to `verification_failed` and exits 1. A saved answer with a margin below
+`--min-margin` is reported as `margin_failed`. This catches edits whose margin does not
 survive the checkpoint's storage dtype (for example, a float32 solve written to
 a bfloat16 checkpoint).
 

@@ -39,7 +39,8 @@ machaon first --program-out ./first.machaon
 置換です。成功時には完全な `program-new` コマンドも表示します。
 保存後、`first` は書き出したチェックポイントを再読み込みして事実を再確認します。
 summary と `verified:` 行が `PASS`/`FAIL` を示し、保存後に答えられない場合は
-`verification_failed` で終了コード 1 になります。`--no-verify-saved` で
+`verification_failed` で終了コード 1 になります。答えは再現しても余量が
+ポリシー未満なら `margin_failed` で終了コード 1 です。`--no-verify-saved` で
 2 回目の読み込みを省略できます。
 
 ## `check`
@@ -158,7 +159,8 @@ python -m machaon.cli teach --model ./models/Qwen2.5-0.5B \
 
 保存後、`teach` は書き出したチェックポイントを読み直して事実を再確認します。
 `verified:` 行が `PASS`/`FAIL`、`verified margin` が保存済み事実の最小目標 logit
-余量を報告し、失敗時は `verification_failed` で終了コード 1 になります。float32 で解いた編集を bfloat16 チェックポイントへ書いた場合など、
+余量を報告し、失敗時は `verification_failed`、答えは再現しても余量が
+`--min-margin` 未満なら `margin_failed` で終了コード 1 になります。float32 で解いた編集を bfloat16 チェックポイントへ書いた場合など、
 保存 dtype で余量が消えるケースを検出します。
 
 `--out`、`--evidence-out`、`--edit-out` の出力先が既に存在する場合、以前の成果物を上書きしないよう拒否します。

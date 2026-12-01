@@ -318,6 +318,7 @@ def _print_teach(result: dict, intent: dict, artifacts: dict,
     status_label = {
         "applied": "APPLIED",
         "verification_failed": "VERIFICATION FAILED",
+        "margin_failed": "MARGIN FAILED",
         "already_true": "NOTHING TO DO",
         "rejected": "REVERTED",
         "dry_run": "DRY RUN",
@@ -379,8 +380,11 @@ def _print_teach(result: dict, intent: dict, artifacts: dict,
         verification = artifacts["verification"]
         facts = verification.get("facts") or []
         passed = sum(1 for item in facts if item.get("passed"))
+        verified_ok = bool(verification.get("passed")) and bool(
+            verification.get("margin_passed", True)
+        )
         print("verified   : %s (%d/%d saved facts)" % (
-            "PASS" if verification.get("passed") else "FAIL",
+            "PASS" if verified_ok else "FAIL",
             passed,
             len(facts),
         ))
@@ -392,7 +396,9 @@ def _print_teach(result: dict, intent: dict, artifacts: dict,
         ]
         margins = [float(value) for value in margins if value is not None]
         if margins:
-            print("verified margin: %.3f (min over saved facts)" % min(margins))
+            print("verified margin: %.3f (min over saved facts, required %.3f)" % (
+                min(margins), float(verification.get("margin_required", 0.0))
+            ))
     if artifacts.get("edit"):
         print("openwsp    : %s" % artifacts["edit"])
     if artifacts.get("evidence"):
@@ -591,8 +597,11 @@ def _cmd_first(args) -> int:
         if result.verification is not None:
             facts = result.verification.get("facts", [])
             passed = sum(1 for item in facts if item.get("passed"))
+            verified_ok = bool(result.verification.get("passed")) and bool(
+                result.verification.get("margin_passed", True)
+            )
             print("verified   : %s (%d/%d saved facts)" % (
-                "PASS" if result.verification.get("passed") else "FAIL",
+                "PASS" if verified_ok else "FAIL",
                 passed,
                 len(facts),
             ))
@@ -604,7 +613,12 @@ def _cmd_first(args) -> int:
             ]
             margins = [float(value) for value in margins if value is not None]
             if margins:
-                print("verified margin: %.3f (min over saved facts)" % min(margins))
+                required = result.verification.get("margin_required")
+                print("verified margin: %.3f (min over saved facts%s)" % (
+                    min(margins),
+                    "" if required is None
+                    else ", required %.3f" % float(required),
+                ))
         if program_target is not None:
             print("program    : %s" % program_target)
     return 0 if result.accepted else 1
@@ -815,6 +829,14 @@ def _cmd_teach(args) -> int:
         )
         artifacts["verification"] = verification
         payload["verification"] = verification
+        from .check import min_checked_margin
+
+        saved_margin = min_checked_margin(verification)
+        verification["min_margin"] = saved_margin
+        verification["margin_required"] = float(args.min_margin)
+        verification["margin_passed"] = (
+            saved_margin is not None and saved_margin >= float(args.min_margin)
+        )
         if not verification.get("passed"):
             payload["status"] = "verification_failed"
             payload["summary"] = (
@@ -827,6 +849,22 @@ def _cmd_teach(args) -> int:
             payload["next_steps"] = [
                 "the saved bytes were re-checked and failed; rerun with "
                 "--dtype auto, or inspect the checkpoint before deploying"
+            ]
+        elif not verification["margin_passed"]:
+            payload["status"] = "margin_failed"
+            payload["summary"] = (
+                "applied the fact and saved %s, and the answer reproduced, but "
+                "its saved margin (%s) is below the required %.3f. Do not "
+                "deploy this checkpoint without inspecting it."
+                % (
+                    artifacts["output"],
+                    "missing" if saved_margin is None else "%.3f" % saved_margin,
+                    float(args.min_margin),
+                )
+            )
+            payload["next_steps"] = [
+                "the saved answer reproduced but its margin is too small; "
+                "rerun with a larger --min-margin or inspect the checkpoint"
             ]
     if payload["status"] == "applied":
         if args.no_save:

@@ -55,12 +55,18 @@ class TestFirstEdit(unittest.TestCase):
     def test_saved_checkpoint_is_reloaded_and_checked(self):
         result, checks = self._saved_first({
             "passed": True,
-            "facts": [{"passed": True, "prompt": "The capital is", "answer": " Paris"}],
+            "facts": [{
+                "passed": True,
+                "prompt": "The capital is",
+                "answer": " Paris",
+                "metrics": {"min_margin": 0.3},
+            }],
         })
         self.assertEqual(result.status, "applied")
         self.assertTrue(result.accepted)
         self.assertTrue(result.verification["passed"])
         self.assertIn("PASS", result.summary)
+        self.assertTrue(result.verification["margin_passed"])
         self.assertEqual(len(checks), 1)
         self.assertEqual(checks[0][1], [("The capital is", "Paris")])
 
@@ -72,6 +78,19 @@ class TestFirstEdit(unittest.TestCase):
         self.assertEqual(result.status, "verification_failed")
         self.assertFalse(result.accepted)
         self.assertIn("Do not deploy", result.summary)
+
+    def test_a_saved_answer_below_the_margin_policy_is_not_accepted(self):
+        result, _ = self._saved_first({
+            "passed": True,
+            "facts": [{
+                "passed": True,
+                "metrics": {"min_margin": 0.1},
+            }],
+        })
+        self.assertEqual(result.status, "margin_failed")
+        self.assertFalse(result.accepted)
+        self.assertFalse(result.verification["margin_passed"])
+        self.assertIn("saved margin", result.summary)
 
     def test_verification_can_be_skipped(self):
         with tempfile.TemporaryDirectory() as tmp:

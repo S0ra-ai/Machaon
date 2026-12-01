@@ -661,6 +661,29 @@ class TestCli(unittest.TestCase):
         self.assertIn("verified   : PASS (1/1 saved facts)", stdout)
         self.assertIn("verified margin: 0.300", stdout)
 
+    def test_teach_fails_when_the_saved_margin_is_below_policy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            model = Path(tmp) / "model"
+            model.mkdir()
+            out = str(Path(tmp) / "out")
+            result = self._fake_teach(model, tmp)
+            with mock.patch("machaon.session.Session.open", return_value=mock.Mock()), \
+                 mock.patch("machaon.recipes.teach_fact", return_value=result), \
+                 mock.patch("machaon.cli._save_applied",
+                            return_value={"output": out}), \
+                 mock.patch("machaon.cli._verify_saved_fact",
+                            return_value={"passed": True, "facts": [
+                                {"passed": True, "index": 1,
+                                 "metrics": {"min_margin": 0.1}}
+                            ]}):
+                code, stdout, _ = run(
+                    "teach", "--model", str(model), "--say", "A -> B",
+                    "--out", out,
+                )
+        self.assertEqual(code, 1)
+        self.assertIn("MARGIN FAILED", stdout)
+        self.assertIn("saved margin", stdout)
+
     def test_layer_ranges_are_expanded(self):
         from machaon.cli import _parse_layers
 

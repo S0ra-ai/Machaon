@@ -37,7 +37,8 @@ machaon first --program-out ./first.machaon
 运行成功时还会打印完整的 `program-new` 命令，即使没有自动生成文件也能复现同一次运行。
 保存后，`first` 会重新加载写出的检查点并再次检查所教事实；summary 和
 `verified:` 行会显示 `PASS`/`FAIL`，保存后无法回答时状态为
-`verification_failed` 并退出 1。使用 `--no-verify-saved` 可跳过第二次加载。
+`verification_failed` 并退出 1；能回答但余量低于策略时状态为 `margin_failed`
+并退出 1。使用 `--no-verify-saved` 可跳过第二次加载。
 
 ## `check`
 
@@ -150,7 +151,8 @@ python -m machaon.cli teach --model ./models/Qwen2.5-0.5B \
 
 保存后，`teach` 会重新加载写出的检查点并再次检查这条事实。`verified:` 行报告
 `PASS`/`FAIL`，`verified margin` 报告保存事实中最小的目标 logit 余量；复验失败会把
-状态设为 `verification_failed` 并以 1 退出。这能抓住
+状态设为 `verification_failed` 并以 1 退出；答案复现但余量低于 `--min-margin`
+时为 `margin_failed`。这能抓住
 编辑余量无法承受检查点存储 dtype 的情况，例如用 float32 求解、写入 bfloat16 检查点。
 
 `--out`、`--evidence-out`、`--edit-out` 的目标已存在时会拒绝运行，避免覆盖上一次的产物。

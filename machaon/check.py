@@ -7,7 +7,26 @@ from typing import Any, Callable, Dict, Optional, Sequence
 
 from .intent import parse_intent
 
-__all__ = ["evaluate_fact", "check_checkpoint", "check_facts"]
+__all__ = [
+    "evaluate_fact", "check_checkpoint", "check_facts", "min_checked_margin",
+]
+
+
+def min_checked_margin(payload: Dict[str, Any]) -> Optional[float]:
+    """Smallest target-logit margin among one result or a fact list."""
+    values = []
+    facts = payload.get("facts")
+    if isinstance(facts, list):
+        for item in facts:
+            if isinstance(item, dict):
+                value = (item.get("metrics") or {}).get("min_margin")
+                if value is not None:
+                    values.append(float(value))
+    else:
+        value = (payload.get("metrics") or {}).get("min_margin")
+        if value is not None:
+            values.append(float(value))
+    return min(values) if values else None
 
 
 def evaluate_fact(session: Any, prompt: str, answer: str) -> Dict[str, Any]:
