@@ -312,6 +312,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `machaon check --facts` now prints each fact's margin and marks the exact row
+  that falls below the policy, instead of only failing the aggregate.
 - Missing-checkpoint errors and the FAQ now point to the installed
   `machaon fetch` command instead of the repository-only download script.
 - A missing absolute or local checkpoint path now fails before importing the

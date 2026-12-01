@@ -1065,6 +1065,35 @@ class TestCli(unittest.TestCase):
         self.assertEqual(len(payload["facts"]), 2)
         self.assertEqual(payload["facts"][0]["answer_text"], " Paris")
 
+    def test_check_facts_names_the_low_margin_row(self):
+        class FakeSession:
+            def evaluate(self, prompts, targets):
+                margin = 0.5 if "capital" in prompts[0] else 0.1
+                return {
+                    "accuracy": 1.0, "n": len(prompts), "min_margin": margin,
+                }
+
+        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as handle:
+            handle.write("The capital is -> Paris\n")
+            handle.write("The city is -> Rome\n")
+            path = handle.name
+        try:
+            with mock.patch(
+                "machaon.session.Session.open",
+                return_value=FakeSession(),
+            ):
+                code, out, _ = run("check", "--model", ROOT, "--facts", path)
+        finally:
+            os.unlink(path)
+        self.assertEqual(code, 1)
+        rows = [line for line in out.splitlines() if line.strip()[:1].isdigit()]
+        self.assertEqual(len(rows), 2)
+        self.assertIn("PASS", rows[0])
+        self.assertIn("margin 0.500", rows[0])
+        self.assertIn("FAIL", rows[1])
+        self.assertIn("margin 0.100", rows[1])
+        self.assertIn("margin gate: FAIL (>= 0.250)", out)
+
     def test_start_prints_the_three_entry_points(self):
         code, out, _ = run("start")
         self.assertEqual(code, 0)

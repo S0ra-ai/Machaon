@@ -62,7 +62,8 @@ requires `--dtype auto`. The JSON output includes `passed`, `accuracy`,
 `answer_text` and the raw metrics; the human form prints `PASS` or `FAIL` and
 the target-logit `margin` when it is available.
 `--facts` loads the list once and checks every entry, exiting 1 if any fact
-fails. `--min-margin 0.25` also requires every saved fact to keep at least that
+fails. The human table prints each fact's margin and marks the low row.
+`--min-margin 0.25` also requires every saved fact to keep at least that
 target-logit margin; missing margins fail the gate. `--no-margin-gate` reports
 accuracy alone. The JSON adds `min_margin`, `observed_min_margin`,
 `margin_passed` and `overall_passed` when a policy applies.

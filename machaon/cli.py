@@ -1120,10 +1120,21 @@ def _cmd_check(args) -> int:
         print("PASS" if overall else "FAIL")
         print("model    : %s" % payload["model"])
         for item in payload["facts"]:
-            print("%3d %-5s %.3f  %s -> %s" % (
+            value = (item.get("metrics") or {}).get("min_margin")
+            row_ok = item["passed"] and (
+                policy is None or (
+                    value is not None and float(value) >= float(policy)
+                )
+            )
+            margin_text = (
+                "margin %.3f" % float(value)
+                if value is not None else "margin —"
+            )
+            print("%3d %-5s %.3f  %s  %s -> %s" % (
                 item["index"],
-                "PASS" if item["passed"] else "FAIL",
+                "PASS" if row_ok else "FAIL",
                 item["accuracy"],
+                margin_text,
                 item["prompt"],
                 item["answer_text"],
             ))

@@ -58,7 +58,8 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 人类可读输出在可用时会附带目标 logit 的 `margin`。
 JSON 输出包含 `passed`、`accuracy`、`answer_text` 和原始 metrics，人类可读
 输出为 `PASS` 或 `FAIL`。`--facts` 只加载一次检查点并逐条复验；任一事实失败时
-退出码为 1。`--min-margin 0.25` 还要求每条保存事实保留至少 0.25 的目标 logit
+退出码为 1。人类可读表格会打印每条事实的余量并标出不足的那一行。
+`--min-margin 0.25` 还要求每条保存事实保留至少 0.25 的目标 logit
 余量；余量缺失同样失败。`--no-margin-gate` 只按准确率报告。带策略时 JSON 还会
 输出 `min_margin`、`observed_min_margin`、`margin_passed` 和 `overall_passed`。
 

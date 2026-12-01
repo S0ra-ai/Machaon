@@ -62,6 +62,7 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 `--dtype auto` が必要です。JSON は `passed`、`accuracy`、`answer_text` と
 元の metrics を含み、通常出力は `PASS` / `FAIL` です。`--facts` は
 チェックポイントを一度だけ読み、各事実を検証します。1 つでも失敗すると終了コード 1 です。
+通常出力の表は各事実の余量を表示し、基準を下回る行を明示します。
 `--min-margin 0.25` は全事実に 0.25 以上の目標 logit 余量も要求し、余量が
 欠けても失敗します。`--no-margin-gate` は accuracy だけで報告します。ポリシー
 適用時は JSON に `min_margin`、`observed_min_margin`、`margin_passed`、
