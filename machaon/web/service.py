@@ -389,9 +389,13 @@ class WebService:
             solver=solver,
             dry_run=bool(dry_run),
         )
+        result_payload = result.to_dict()
+        runtime = getattr(session, "runtime", None)
+        if runtime is not None and getattr(runtime, "device", None) is not None:
+            result_payload["device"] = str(runtime.device)
         payload = {
             "intent": intent_payload,
-            "result": result.to_dict(),
+            "result": result_payload,
             "state": self.state(),
         }
         if result.status == "applied" and out_dir:

@@ -365,6 +365,7 @@ class TestCli(unittest.TestCase):
                 "margin_passed": False,
                 "min_margin": 0.125,
                 "margin_required": 0.25,
+                "device": "mps:0",
                 "facts": [{"index": 1, "passed": True}],
             }
             run = {
@@ -391,6 +392,7 @@ class TestCli(unittest.TestCase):
                 code, out, _ = run("program", str(path))
         self.assertEqual(code, 1)
         self.assertIn("verified   : PASS", out)
+        self.assertIn("device     : mps:0", out)
         self.assertIn("margin     : 0.125 (required 0.250)", out)
         self.assertIn("margin gate: FAIL", out)
 

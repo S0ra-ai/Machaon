@@ -592,6 +592,9 @@
         "</span></div>" +
         marginWarning +
         '<div class="teach-steps">' + rows + "</div>";
+      card.innerHTML += '<p class="mono tiny">' +
+        escapeHtml(result.model || "") +
+        (result.device ? " · " + escapeHtml(result.device) : "") + "</p>";
       return;
     }
     card.innerHTML =
@@ -617,7 +620,8 @@
           escapeHtml(fmt(result.metrics.min_margin)) + "</strong></span>"
         : "") +
       "</div>" +
-      '<p class="mono tiny">' + escapeHtml(result.model || "") + "</p>";
+      '<p class="mono tiny">' + escapeHtml(result.model || "") +
+      (result.device ? " · " + escapeHtml(result.device) : "") + "</p>";
   }
 
   function renderProgram(payload) {
@@ -744,7 +748,11 @@
       escapeHtml(t("program.factCount", { n: facts.length })) + "</span></div>" +
       '<div class="teach-grid">' +
       "<span>" + escapeHtml(t("program.model")) + "<br><strong>" +
-      escapeHtml(program.model || "—") + "</strong></span>" +
+      escapeHtml(program.model || "—") + "</strong>" +
+      (verification && verification.device
+        ? '<br><small class="mono tiny">' +
+          escapeHtml(verification.device) + "</small>"
+        : "") + "</span>" +
       "<span>" + escapeHtml(t("program.output")) + "<br><strong>" +
       escapeHtml(program.output || "—") + "</strong></span>" +
       "<span>" + escapeHtml(t("program.budget")) + "<br><strong>" +

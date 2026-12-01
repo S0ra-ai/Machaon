@@ -1281,6 +1281,8 @@ def _cmd_program(args) -> int:
     print("model      : %s%s" % (
         program.model, " (downloaded)" if result.model_fetched else "",
     ))
+    if result.verification and result.verification.get("device"):
+        print("device     : %s" % result.verification["device"])
     print("output     : %s" % (run.get("out_dir") or program.output))
     if run.get("final"):
         print("final      : %s" % run["final"])

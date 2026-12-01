@@ -97,6 +97,7 @@ class FakeSession:
         self._proposal = None
         self.densified = []
         self.runtime = SimpleNamespace(
+            device="cpu",
             read=lambda _name: [1.0, 2.0],
             densify_from=lambda layer: self.densified.append(layer) or 2,
         )
@@ -909,6 +910,7 @@ class TestWebApp(unittest.TestCase):
         self.assertEqual(job["status"], "done")
         result = job["result"]
         self.assertEqual(result["result"]["status"], "applied")
+        self.assertEqual(result["result"]["device"], "cpu")
         self.assertEqual(result["intent"]["prompt"], "The capital is")
         self.assertTrue(result["state"]["edited"])
 
