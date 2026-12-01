@@ -695,7 +695,8 @@ without rewriting the report. An integrity mismatch raises
 `ProgramReportError`; a model check that disagrees with the report is returned
 as `model_check.matches_report == False` so the caller can decide how to act.
 `verification_passed` combines the live facts and the program's `min_margin`
-policy; `model_check.margin_passed` isolates the margin decision.
+policy; `model_check.margin_passed` isolates the margin decision. Each live
+fact carries `status`, `margin_passed` and `overall_passed`.
 
 `render_program_text(...)` is the generator behind `machaon program-new`. It
 returns the text form of a validated program, including the optional advanced

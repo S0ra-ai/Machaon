@@ -610,7 +610,8 @@ checked["report_sha256"], checked["verification_passed"]
 完整性不匹配会抛出 `ProgramReportError`；模型复验与报告不一致时返回
 `model_check.matches_report == False`，由调用方决定如何处理。
 `verification_passed` 合并实时事实与程序的 `min_margin` 策略；
-`model_check.margin_passed` 单独表示余量判定。
+`model_check.margin_passed` 单独表示余量判定。每条实时事实都带
+`status`、`margin_passed` 和 `overall_passed`。
 
 `render_program_text(...)` 是 `machaon program-new` 背后的生成器。它返回经过校验的
 程序文本，可包含高级字段，但不写文件：

@@ -682,6 +682,9 @@ class TestProgramReportVerification(unittest.TestCase):
         self.assertFalse(result["model_check"]["margin_passed"])
         self.assertFalse(result["model_check"]["overall_passed"])
         self.assertFalse(result["verification_passed"])
+        fact = result["model_check"]["facts"][0]
+        self.assertFalse(fact["overall_passed"])
+        self.assertEqual(fact["status"], "margin_failed")
 
     def test_missing_saved_checkpoint_is_reported(self):
         _root, _program_path, path, document = self._report(accepted=False)

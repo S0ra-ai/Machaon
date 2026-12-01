@@ -1067,6 +1067,21 @@ def verify_program_report(
             if isinstance(reported, Mapping)
             else None
         )
+        for fact in checked_facts:
+            if not isinstance(fact, Mapping):
+                continue
+            value = (fact.get("metrics") or {}).get("min_margin")
+            fact["margin_passed"] = (
+                value is not None and policy_margin is not None
+                and float(value) >= policy_margin
+            )
+            fact["overall_passed"] = (
+                bool(fact.get("passed")) and fact["margin_passed"]
+            )
+            if fact.get("passed") and not fact["margin_passed"]:
+                fact["status"] = "margin_failed"
+            elif "status" not in fact:
+                fact["status"] = "pass" if fact.get("passed") else "fail"
         result["model_check"] = {
             "performed": True,
             "checkpoint": target,
