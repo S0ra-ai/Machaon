@@ -963,6 +963,7 @@ def verify_program_report(
     program_path: Optional[str | Path] = None,
     check_model: bool = False,
     checkpoint: Optional[str | Path] = None,
+    device: Optional[str] = None,
     check_fn: Optional[Callable[..., Any]] = None,
 ) -> Dict[str, Any]:
     """Verify report integrity, its program address, and optionally its facts.
@@ -1038,7 +1039,7 @@ def verify_program_report(
                 target,
                 pairs,
                 dtype=str(runtime.get("dtype", "auto")),
-                device=runtime.get("device"),
+                device=runtime.get("device") if device is None else device,
                 quantize=runtime.get("quantize"),
             ))
         except Exception as exc:

@@ -290,7 +290,9 @@ program address recorded in the report. `--check-model` reloads the reported
 checkpoint, re-runs every declared fact, and compares the live verdict with the
 recorded one. If the checkpoint moved, pass
 `--check-model --checkpoint ./new/path/final`; the report path remains a
-provenance field rather than a required location. The model check also reports
+provenance field rather than a required location. `--device cpu` overrides the
+device recorded in the report, so a CUDA or MPS report can be rechecked on
+another machine. The model check also reports
 the smallest saved-byte margin and whether it meets the program's `min_margin`
 policy; a live margin below that policy fails the command, and
 `--no-margin-gate` reports it without failing. Without a model load, the

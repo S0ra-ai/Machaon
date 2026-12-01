@@ -64,7 +64,7 @@ def fake_check(passed=True, margin=0.25):
         return {
             "passed": passed,
             "model": model,
-            "device": "cpu",
+            "device": kwargs.get("device") or "cpu",
             "facts": [
                 {
                     "index": index,
@@ -687,6 +687,15 @@ class TestProgramReportVerification(unittest.TestCase):
         fact = result["model_check"]["facts"][0]
         self.assertFalse(fact["overall_passed"])
         self.assertEqual(fact["status"], "margin_failed")
+
+    def test_model_check_device_can_be_overridden(self):
+        _root, _program_path, path, _document = self._report()
+        check, calls = fake_check()
+        result = verify_program_report(
+            path, check_model=True, check_fn=check, device="cpu"
+        )
+        self.assertEqual(calls[0][2]["device"], "cpu")
+        self.assertEqual(result["model_check"]["device"], "cpu")
 
     def test_missing_saved_checkpoint_is_reported(self):
         _root, _program_path, path, document = self._report(accepted=False)

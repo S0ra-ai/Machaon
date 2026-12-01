@@ -269,7 +269,8 @@ cat program-report.json | machaon program-verify -
 요구합니다. `--check-model`은 보고서가 가리키는 체크포인트를 다시 불러와 선언된 모든
 사실을 재실행하고, 실측 판정을 기록된 판정과 비교합니다. 체크포인트를 옮겼다면
 `--check-model --checkpoint ./new/path/final`을 사용하세요. 보고서의 경로는 출처이며
-필수 위치가 아닙니다. 모델 검사는 저장 바이트의 최소 여유와 `min_margin` 정책
+필수 위치가 아닙니다. `--device cpu`는 보고서에 기록된 장치를 덮어써 CUDA/MPS
+보고서를 다른 머신에서 다시 검증할 수 있습니다. 모델 검사는 저장 바이트의 최소 여유와 `min_margin` 정책
 충족 여부도 표시합니다. 실측 여유가 정책보다 낮으면 명령이 실패하며,
 `--no-margin-gate`를 주면 실패시키지 않고 보고만 합니다. 모델을 로드하지
 않아도 실행 시 기록된 여유가 있으면 `recorded margin`으로 표시합니다.
