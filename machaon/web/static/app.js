@@ -2016,7 +2016,8 @@
     };
     if (currentCheckpoint) {
       body.checkpoint = currentCheckpoint;
-      const device = ($("#device").value || "").trim();
+      const device = ($("#device").value || "").trim()
+        || String((state.session && state.session.device) || "").trim();
       if (device) body.device = device;
     }
     const current = el.programText.value.trim();
