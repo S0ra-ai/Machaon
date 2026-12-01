@@ -304,6 +304,18 @@ def _program_share_path(value: str) -> str:
     return relative if relative.startswith(".") else "./" + relative
 
 
+def _program_file_path(value: str, base: Path) -> str:
+    """Store local paths relative to the generated program file."""
+    source = Path(value).expanduser()
+    if not source.is_absolute() and not source.exists():
+        return value
+    try:
+        relative = os.path.relpath(source.resolve(), base)
+    except ValueError:
+        return value
+    return relative if relative.startswith(".") else "./" + relative
+
+
 def _save_applied(session, out_dir: str) -> dict:
     from .checkpointing import save_session
 
@@ -1514,6 +1526,10 @@ def _cmd_program_new(args) -> int:
     if name is None:
         leaf = model.rstrip("/\\").split("/")[-1].split("\\")[-1]
         name = ("%s lesson" % leaf) if leaf else ""
+    target = Path(args.path).expanduser() if args.path != "-" else None
+    base = target.resolve().parent if target is not None else Path.cwd()
+    model = _program_file_path(model, base)
+    output = _program_file_path(output, base)
     try:
         text = render_program_text(
             model=model,

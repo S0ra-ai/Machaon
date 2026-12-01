@@ -223,7 +223,9 @@ machaon program-new - \
 
 Defaults are `--model ./models/SmolLM2-135M`, `fetch: smol135m`, and
 `--output <model>-machaon`. A custom `--model` has no implicit `fetch`; add
-`--fetch smol135m|qwen05b|gpt2` or `--no-fetch` explicitly. `--teach` and
+`--fetch smol135m|qwen05b|gpt2` or `--no-fetch` explicitly. Local absolute
+paths are rewritten relative to the generated file, so the program stays
+portable. `--teach` and
 `--protect` are repeatable, or use `--facts FILE` and `--protect-file FILE` for
 one entry per line; blank lines and `#` comments are ignored. The generator also
 exposes `--layers`, `--solver`,

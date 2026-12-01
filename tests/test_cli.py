@@ -554,6 +554,24 @@ class TestCli(unittest.TestCase):
         self.assertIn("output: ./models/custom-machaon", out)
         self.assertNotIn("fetch:", out)
 
+    def test_program_new_relativizes_absolute_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "sub").mkdir()
+            (root / "models" / "base").mkdir(parents=True)
+            program = root / "sub" / "lesson.machaon"
+            code, _, _ = run(
+                "program-new", str(program),
+                "--model", str(root / "models" / "base"),
+                "--output", str(root / "models" / "edited"),
+                "--teach", "The capital is -> Paris",
+            )
+            self.assertEqual(code, 0)
+            text = program.read_text(encoding="utf-8")
+        self.assertIn("model: ../models/base", text)
+        self.assertIn("output: ../models/edited", text)
+        self.assertNotIn(str(root), text)
+
     def test_program_new_uses_the_requested_starter_name(self):
         code, out, _ = run(
             "program-new", "-", "--fetch", "qwen05b",

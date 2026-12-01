@@ -345,6 +345,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 - `machaon first` now prints its `program-new` share command with paths
   relative to the working directory, so the generated program is portable.
+- `machaon program-new` rewrites local absolute `--model`/`--output` paths
+  relative to the generated file, keeping the program shareable.
 - The Web program-run card now marks a fact below the program margin red and
   shows `margin X < Y` in the verification cell, instead of a green row next to
   `margin_failed`.

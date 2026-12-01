@@ -199,7 +199,9 @@ machaon program-new - \
 
 默认 `--model` 是 `./models/SmolLM2-135M`，自动加入 `fetch: smol135m`，输出为
 `--output <model>-machaon`。自定义 `--model` 不会隐式下载；需要时显式使用
-`--fetch smol135m|qwen05b|gpt2` 或 `--no-fetch`。`--teach` 和 `--protect` 可重复，
+`--fetch smol135m|qwen05b|gpt2` 或 `--no-fetch`。本地绝对路径会改写为相对生成
+文件的路径，程序因此可移植。
+`--teach` 和 `--protect` 可重复，
 也可以用 `--facts FILE` 和 `--protect-file FILE` 从每行一条的文件读取；空行和
 `#` 注释会被忽略。生成器还直接
 支持 `--layers`、`--solver`、`--steps`、`--lr`、`--max-layers`、`--max-kl`、

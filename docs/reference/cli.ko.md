@@ -211,6 +211,8 @@ machaon program-new - \
 기본값은 `--model ./models/SmolLM2-135M`, `fetch: smol135m`,
 `--output <model>-machaon`입니다. 사용자 지정 `--model`에는 암시적 `fetch`가 없습니다.
 필요하면 `--fetch smol135m|qwen05b|gpt2` 또는 `--no-fetch`를 명시하세요.
+로컬 절대 경로는 생성 파일 기준 상대 경로로 바뀌어 프로그램이 이식 가능하게
+유지됩니다.
 `--teach`와 `--protect`는 반복할 수 있고, `--facts FILE`과 `--protect-file FILE`로
 한 줄에 하나씩 읽을 수도 있습니다. 빈 줄과 `#` 주석은 무시됩니다. `--layers`, `--solver`, `--steps`, `--lr`,
 `--max-layers`, `--max-kl`, `--min-panel-agreement`, `--min-margin`, `--dtype`, `--device`,
