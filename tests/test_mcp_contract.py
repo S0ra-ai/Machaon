@@ -120,6 +120,19 @@ class TestRegistration(unittest.TestCase):
         self.assertTrue(result["margin_passed"])
         self.assertTrue(result["overall_passed"])
 
+    def test_verify_program_report_forwards_a_device_override(self):
+        with FakeMCPModules():
+            server = build_server()
+        with mock.patch(
+            "machaon.program.verify_program_report",
+            return_value={"valid": True},
+        ) as verify:
+            result = server.tools["verify_program_report"](
+                "report.json", check_model=True, device="cpu"
+            )
+        self.assertTrue(result["valid"])
+        self.assertEqual(verify.call_args.kwargs["device"], "cpu")
+
     def test_session_tools_refuse_without_a_model(self):
         with FakeMCPModules():
             server = build_server()

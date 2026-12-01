@@ -475,7 +475,7 @@ class TestCli(unittest.TestCase):
         }
         with mock.patch(
             "machaon.program.verify_program_report", return_value=result
-        ):
+        ) as verify:
             code, out, _ = run(
                 "program-verify", "/tmp/report.json", "--check-model"
             )
@@ -507,6 +507,12 @@ class TestCli(unittest.TestCase):
             )
             self.assertEqual(code, 0)
             json.loads(out)
+
+            run(
+                "program-verify", "/tmp/report.json",
+                "--check-model", "--device", "cpu",
+            )
+            self.assertEqual(verify.call_args.kwargs["device"], "cpu")
 
     def test_program_new_writes_a_runnable_program(self):
         with tempfile.TemporaryDirectory() as tmp:
