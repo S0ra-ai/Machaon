@@ -31,7 +31,7 @@ def _error(message: str) -> int:
 def _runtime_hint(exc: BaseException) -> str:
     """Turn a missing optional dependency into an actionable install command."""
     message = str(exc)
-    if 'pip install "machaon[hf]"' in message:
+    if 'pip install "machaon[' in message:
         return message
     return (
         'real-model support is not installed; pip install "machaon[hf]" (%s)'

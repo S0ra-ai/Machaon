@@ -23,6 +23,7 @@ uv venv && uv pip install -e ".[dev]"
 
 ```bash
 uv pip install -e ".[hf]"       # torch + transformers + safetensors
+uv pip install -e ".[quantize]" # optimum-quanto + ninja, int4/int8용
 uv pip install -e ".[bench]"    # pyarrow, MMLU / WikiText 로더
 uv pip install -e ".[mcp]"      # MCP SDK, Python 3.10+
 uv pip install -e ".[web]"      # 로컬 브라우저 콘솔

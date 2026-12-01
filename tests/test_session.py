@@ -466,7 +466,7 @@ class TestQuantizedOpen(unittest.TestCase):
                 RuntimeError("Ninja is required to load C++ extensions")
             )
         )
-        with self.assertRaisesRegex(ImportError, "optimum-quanto ninja"):
+        with self.assertRaisesRegex(ImportError, r"machaon\[hf,quantize\]"):
             session.evaluate(["The capital is"], [" Paris"])
 
     def test_missing_ninja_names_the_quantized_install(self):
@@ -497,7 +497,7 @@ class TestQuantizedOpen(unittest.TestCase):
             "sys.modules",
             {"torch": torch_module, "transformers": transformers_module},
         ), mock.patch.object(hf, "load_pretrained", loader):
-            with self.assertRaisesRegex(ImportError, "optimum-quanto ninja"):
+            with self.assertRaisesRegex(ImportError, r"machaon\[hf,quantize\]"):
                 session_module.Session.open(
                     model_dir.name, dtype="auto", quantize="int4"
                 )

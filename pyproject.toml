@@ -37,6 +37,7 @@ Discussions = "https://github.com/S0ra-ai/Machaon/discussions"
 [project.optional-dependencies]
 torch = ["torch>=2.0"]
 hf = ["torch>=2.0", "transformers>=4.40", "safetensors>=0.4"]
+quantize = ["optimum-quanto>=0.2.7", "ninja>=1.11"]
 web = ["fastapi>=0.115", "uvicorn>=0.30"]
 dev = [
   "build>=1.2",
@@ -59,6 +60,8 @@ all = [
   "torch>=2.0",
   "transformers>=4.40",
   "safetensors>=0.4",
+  "optimum-quanto>=0.2.7",
+  "ninja>=1.11",
   "pyarrow>=14",
   "fastapi>=0.115",
   "mcp>=1.0; python_version >= '3.10'",

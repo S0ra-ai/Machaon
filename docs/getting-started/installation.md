@@ -23,6 +23,7 @@ Extras:
 
 ```bash
 uv pip install -e ".[hf]"      # torch + transformers + safetensors
+uv pip install -e ".[quantize]" # optimum-quanto + ninja, for int4/int8
 uv pip install -e ".[bench]"   # pyarrow, for MMLU / WikiText loaders
 uv pip install -e ".[mcp]"     # MCP SDK, Python 3.10+
 uv pip install -e ".[web]"     # local browser console

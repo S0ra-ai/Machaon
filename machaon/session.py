@@ -140,7 +140,7 @@ class Session:
             except ImportError as exc:
                 raise ImportError(
                     "quantized Session.open needs optimum-quanto: "
-                    'pip install "machaon[hf]" optimum-quanto'
+                    'pip install "machaon[hf,quantize]"'
                 ) from exc
             kwargs["quantization_config"] = QuantoConfig(weights=quantize)
             kwargs["device_map"] = "auto" if device == "auto" else (device or "cpu")
@@ -152,7 +152,7 @@ class Session:
             if "Ninja is required" in str(exc):
                 raise ImportError(
                     'quantized Session.open needs Ninja: pip install '
-                    '"machaon[hf]" optimum-quanto ninja'
+                    '"machaon[hf,quantize]"'
                 ) from exc
             raise
         if quantize is None and device is not None and device != "auto":
@@ -786,7 +786,7 @@ class Session:
             if "Ninja is required" in str(exc):
                 raise ImportError(
                     'quantized inference needs Ninja: pip install '
-                    '"machaon[hf]" optimum-quanto ninja'
+                    '"machaon[hf,quantize]"'
                 ) from exc
             raise
         predicted = np.asarray(logits).argmax(axis=-1)

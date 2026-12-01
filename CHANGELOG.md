@@ -8,6 +8,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- New `quantize` extra installs `optimum-quanto` and `ninja` together:
+  `pip install "machaon[hf,quantize]"`.
 - `program-verify --check-model --device cpu` (and the MCP `device` argument)
   overrides the device recorded in a report, so a CUDA/MPS report can be
   rechecked on another machine.

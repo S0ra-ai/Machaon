@@ -57,7 +57,7 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 
 默认 `--dtype auto` 读取保存时的 dtype；`--quantize` 需要 `--dtype auto`。
 量化推理首次使用会编译一个小型 C++ 扩展；缺少 `ninja` 时会提示
-`pip install "machaon[hf]" optimum-quanto ninja`。
+`pip install "machaon[hf,quantize]"`。
 人类可读输出在可用时会附带目标 logit 的 `margin`。
 JSON 输出包含 `passed`、`accuracy`、`answer_text` 和原始 metrics，人类可读
 输出为 `PASS` 或 `FAIL`。`--facts` 只加载一次检查点并逐条复验；任一事实失败时
