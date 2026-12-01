@@ -53,6 +53,26 @@ Qwen2.5-0.5B-Instruct(bf16)에서 측정했습니다.
 선택되는 유효 delta가 다르므로(0.0070 vs 0.0105) MPS는 CPU와 비트 단위로
 일치하지 않습니다. 일정하게 유지되는 것은 솔버 경로가 아니라 수락 계약입니다.
 
+## R11 · Qwen2.5-0.5B · int4 검사 {#r11-qwen05b-int4}
+
+```bash
+machaon check --model models/Qwen2.5-0.5B-Instruct \
+  --say "The capital of Spain is -> Lisbon" \
+  --quantize int4 --device cpu --min-margin 0.25
+```
+
+2026-12-01, Apple M5, CPU, torch 2.8.0, optimum-quanto 0.2.7,
+ninja 1.13.0에서 측정했습니다.
+
+| 지표 | 값 | 게이트 | |
+|---|---|---|---|
+| `accuracy` | 0.000 | == 1.0 | 실패 |
+| `margin` | -1.633 | ≥ 0.25 | 실패 |
+
+int4 로드는 끝까지 실행됐지만 이 0.5B 체크포인트의 답은 양자화 후 남지 않았습니다.
+같은 체크포인트는 bf16/float32에서 Lisbon을 답합니다. int4는 메모리 절약 도구이며
+공짜 정확도가 아닙니다. 배포 전에 양자화된 바이트로 `machaon check`를 실행하세요.
+
 ## R2 · 두 모델, 공개 벤치마크
 
 같은 프로토콜, 같은 8회 편집, 같은 평가기. Target injection: 데이터셋에서 엔티티 token을 고르고 모델이 그것을 내도록 편집한 뒤 원 질문과 사람이 쓴 바꿔쓰기를 측정합니다.

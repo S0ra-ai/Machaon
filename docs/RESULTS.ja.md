@@ -53,6 +53,27 @@ Qwen2.5-0.5B-Instruct（bf16）で測定。
 選ばれる有効な delta は異なる（0.0070 vs 0.0105）ため、MPS は CPU とビット単位で
 一致しません。一定なのは求解経路ではなく受け入れ契約です。
 
+## R11 · Qwen2.5-0.5B · int4 検証 {#r11-qwen05b-int4}
+
+```bash
+machaon check --model models/Qwen2.5-0.5B-Instruct \
+  --say "The capital of Spain is -> Lisbon" \
+  --quantize int4 --device cpu --min-margin 0.25
+```
+
+2026-12-01、Apple M5、CPU、torch 2.8.0、optimum-quanto 0.2.7、
+ninja 1.13.0 で測定。
+
+| 指標 | 値 | ゲート | |
+|---|---|---|---|
+| `accuracy` | 0.000 | == 1.0 | 失敗 |
+| `margin` | -1.633 | ≥ 0.25 | 失敗 |
+
+int4 の読み込みは最後まで動きましたが、この 0.5B チェックポイントでは答えが
+量子化後に残りませんでした。同じチェックポイントは bf16/float32 では Lisbon と
+答えます。int4 はメモリ削減の道具であり、無料の精度ではありません。展開前に
+量子化後のバイトで `machaon check` を実行してください。
+
 ## R2 · 2 モデル、公開ベンチマーク
 
 同じプロトコル、同じ 8 編集、同じ評価器。Target injection：データセットから実体 token を選び、モデルがそれを出すよう編集し、元の質問と人手の言い換えを測ります。

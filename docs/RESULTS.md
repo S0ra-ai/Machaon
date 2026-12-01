@@ -203,6 +203,27 @@ RSS. The devices choose different valid deltas (0.0070 vs 0.0105), so MPS is
 not bit-identical to CPU; the acceptance contract, not the solver path, is what
 stays constant.
 
+## R11 · Qwen2.5-0.5B · int4 check {#r11-qwen05b-int4}
+
+```bash
+machaon check --model models/Qwen2.5-0.5B-Instruct \
+  --say "The capital of Spain is -> Lisbon" \
+  --quantize int4 --device cpu --min-margin 0.25
+```
+
+Measured 2026-12-01 on an Apple M5, CPU, torch 2.8.0, optimum-quanto 0.2.7
+and ninja 1.13.0.
+
+| metric | value | gate | |
+|---|---|---|---|
+| `accuracy` | 0.000 | == 1.0 | fail |
+| `margin` | -1.633 | ≥ 0.25 | fail |
+
+The int4 load ran end-to-end, but the answer did not survive quantization on
+this 0.5B checkpoint. The same checkpoint in bf16/float32 answers Lisbon. int4
+is a memory tool, not a free accuracy mode; always run `machaon check` on the
+quantized bytes before deploying.
+
 ## R2 · Two models, open benchmarks
 
 Same protocol, same 8 edits, same evaluator. Target injection: pick an entity

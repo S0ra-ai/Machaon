@@ -66,6 +66,26 @@ Qwen2.5-0.5B-Instruct（bf16）上测得。
 不同（0.0070 vs 0.0105），所以 MPS 并非与 CPU 逐位一致；保持一致的是验收契约，
 而不是求解路径。
 
+## R11 · Qwen2.5-0.5B · int4 检查 {#r11-qwen05b-int4}
+
+```bash
+machaon check --model models/Qwen2.5-0.5B-Instruct \
+  --say "The capital of Spain is -> Lisbon" \
+  --quantize int4 --device cpu --min-margin 0.25
+```
+
+2026-12-01 在 Apple M5、CPU、torch 2.8.0、optimum-quanto 0.2.7、
+ninja 1.13.0 上测得。
+
+| 指标 | 值 | 门槛 | |
+|---|---|---|---|
+| `accuracy` | 0.000 | == 1.0 | 失败 |
+| `margin` | -1.633 | ≥ 0.25 | 失败 |
+
+int4 加载可以完整跑通，但这个 0.5B 检查点的答案没有在量化后保留下来。
+同一检查点在 bf16/float32 下能回答 Lisbon。int4 是省内存的工具，不是免费精度；
+部署前必须对量化后的字节跑 `machaon check`。
+
 ## R2 · 两个模型，公开基准
 
 同一协议、同样 8 次编辑、同一评估器。Target injection：从数据集中选一个实体 token，把模型编辑成输出它，然后测原问题和人工改写的问法。

@@ -24,6 +24,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 - RESULTS R10 records the same Qwen2.5-0.5B edit on Apple M5 CPU and MPS:
   MPS is 2.9× faster end-to-end, 4.5× faster in the edit phase, and peaks at
   47% of the CPU RSS. CUDA remains open on the roadmap.
+- RESULTS R11 records the int4 check of Qwen2.5-0.5B: the load runs, but the
+  fact does not survive quantization (`accuracy 0.000`, `margin -1.633`).
 - `machaon check --min-margin 0.25` turns the saved target-logit margin into a
   hard gate; a missing margin also fails, matching the fail-closed rule.
 - MCP `save_checkpoint(out_dir)` persists an edited session to a new
