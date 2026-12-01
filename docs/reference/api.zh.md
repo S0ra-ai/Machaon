@@ -550,8 +550,7 @@ intent.to_command("./models/qwen") # 精确的 CLI 调用
 应用最佳候选，并且只在所有必选本地检查通过时保留编辑。
 
 策略默认值为 `max_rel_norm=0.02`、`max_kl_p95=0.05`、`max_ppl_ratio=1.02`、
-`min_panel_agreement=0.875` 和 `min_margin=0.25`。余量是目标 logit 减去次高
-logit；越大越能承受设备与存储 dtype 的差异。`TeachResult.to_dict()` 保留每次试验、排序、
+`min_panel_agreement=0.875` 和 `min_margin=0.25`。余量是目标 logit 减去次高 logit；求解器会瞄准策略值的 2 倍，使 bf16 存储后的检查点仍高于策略。`TeachResult.to_dict()` 保留每次试验、排序、
 检查、警告和未测量指标，可直接序列化为 JSON。
 
 ```python

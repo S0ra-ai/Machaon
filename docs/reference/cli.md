@@ -143,7 +143,7 @@ source checkpoint is never modified. Common controls:
 | `--max-rel-norm 0.02` | per-edit relative-norm budget |
 | `--budget 0.10` | cumulative session budget |
 | `--max-kl 0.05` | KL p95 acceptance threshold |
-| `--min-margin 0.25` | target-logit margin over the runner-up; larger values survive device/dtype drift |
+| `--min-margin 0.25` | policy target-logit margin over the runner-up; the solver aims at 2× this to leave storage headroom |
 | `--min-panel-agreement 0.875` | fraction of unrelated prompts that must keep top-1 |
 | `--preserve-file FILE` | newline-separated baseline/projection prompts |
 | `--corpus-file FILE` | newline-separated texts for an optional perplexity check |

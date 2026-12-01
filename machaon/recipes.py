@@ -65,6 +65,9 @@ class TeachPolicy:
     without a benchmark: relative norm 0.02, KL p95 0.05, perplexity ratio
     1.02.  ``min_panel_agreement`` permits one changed top-1 prediction in an
     eight-prompt panel; set it to 1.0 for a stricter run.
+    ``min_margin`` is the target logit margin over the runner-up; the direction
+    solver aims at twice this value so bf16 storage rounding still leaves the
+    saved checkpoint above the policy.
     """
 
     max_rel_norm: float = 0.02
@@ -558,7 +561,7 @@ def teach_fact(
         steps=int(steps),
         lr=float(lr),
         max_rel_norm=policy.max_rel_norm,
-        min_margin=policy.min_margin,
+        min_margin=policy.min_margin * 2.0,
         preserve_prompts=panel,
         metric="margin",
         max_evaluations=max_evaluations,
@@ -644,7 +647,7 @@ def teach_fact(
             steps=int(steps),
             lr=float(lr),
             max_rel_norm=policy.max_rel_norm,
-            min_margin=policy.min_margin,
+            min_margin=policy.min_margin * 2.0,
             preserve_prompts=panel,
         )
         applied = session.apply()

@@ -12,7 +12,7 @@
 [![docs](https://img.shields.io/badge/docs-live-8A2BE2)](https://s0ra-ai.github.io/Machaon/)
 ![python](https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB?logo=python&logoColor=white)
 ![license](https://img.shields.io/badge/license-MIT-2ea44f)
-![tests](https://img.shields.io/badge/tests-614-2ea44f)
+![tests](https://img.shields.io/badge/tests-615-2ea44f)
 ![coverage](https://img.shields.io/badge/coverage-78%25-2ea44f)
 ![status](https://img.shields.io/badge/status-alpha-orange)
 
@@ -65,9 +65,10 @@ prints a `verified:` line; `--no-verify-saved` skips that second load. The
 default `--dtype auto` follows the checkpoint's declared dtype, so the edit is
 solved and checked at the precision a normal loader will use.
 The direction solver also targets a target-logit margin (`--min-margin`,
-default `0.25`) over the runner-up instead of only flipping the argmax, so a
-saved edit still wins after a different device or bf16 rounding shifts the last
-few logit bits.
+default policy `0.25`) over the runner-up instead of only flipping the argmax.
+It aims at twice the policy value so bf16 storage still leaves the saved
+checkpoint above it, and a different device can shift the last few logit bits
+without turning a pass into a tie.
 
 `machaon check` reloads a saved checkpoint and verifies one prompt/answer pair
 without editing it. It exits 0 only when the target token is reproduced, so a

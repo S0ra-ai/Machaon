@@ -131,7 +131,7 @@ python -m machaon.cli teach --model ./models/Qwen2.5-0.5B \
 | `--max-rel-norm 0.02` | 单次编辑的相对范数预算 |
 | `--budget 0.10` | 会话累计预算 |
 | `--max-kl 0.05` | KL p95 验收阈值 |
-| `--min-margin 0.25` | 目标 token 相对次高 token 的 logit 余量；越大越能承受设备/dtype 漂移 |
+| `--min-margin 0.25` | 目标 token 相对次高 token 的 logit 余量策略；求解器瞄准 2 倍余量，为存储舍入留头寸 |
 | `--min-panel-agreement 0.875` | 无关 prompt 保持 top-1 的最低比例 |
 | `--preserve-file FILE` | 每行一个基线/投影 prompt |
 | `--corpus-file FILE` | 每行一段文本，用于可选的困惑度检查 |

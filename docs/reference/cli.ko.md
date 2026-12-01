@@ -135,7 +135,7 @@ python -m machaon.cli teach --model ./models/Qwen2.5-0.5B \
 | `--max-rel-norm 0.02` | 편집당 상대 노름 예산 |
 | `--budget 0.10` | 세션 누적 예산 |
 | `--max-kl 0.05` | KL p95 승인 임계값 |
-| `--min-margin 0.25` | 2위 token 대비 목표 logit 여유. 클수록 장치/dtype 차이에 강함 |
+| `--min-margin 0.25` | 2위 token 대비 정책 logit 여유. 솔버는 저장 반올림에 대비해 2배를 목표로 합니다 |
 | `--min-panel-agreement 0.875` | 무관 prompt의 top-1 유지율 하한 |
 | `--preserve-file FILE` | 한 줄에 하나씩 기준선/투영 prompt |
 | `--corpus-file FILE` | 선택적 perplexity 검사용 텍스트 |

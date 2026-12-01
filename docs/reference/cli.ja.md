@@ -137,7 +137,7 @@ python -m machaon.cli teach --model ./models/Qwen2.5-0.5B \
 | `--max-rel-norm 0.02` | 1 編集あたりの相対ノルム予算 |
 | `--budget 0.10` | セッション累積予算 |
 | `--max-kl 0.05` | KL p95 の受け入れ閾値 |
-| `--min-margin 0.25` | 2 位 token に対する目標 logit の余量。大きいほどデバイス/dtype 差に強い |
+| `--min-margin 0.25` | 2 位 token に対するポリシー余量。ソルバーは保存丸めに備え 2 倍を目標にします |
 | `--min-panel-agreement 0.875` | 無関係 prompt の top-1 保持率の下限 |
 | `--preserve-file FILE` | 1 行 1 prompt のベースライン/投影集合 |
 | `--corpus-file FILE` | 任意の perplexity チェック用テキスト |

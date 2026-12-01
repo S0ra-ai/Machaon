@@ -131,6 +131,7 @@ class FakeSession:
 
     def search_rome_layers(self, prompt, target, layers, **kwargs):
         self.search_calls += 1
+        self.last_search_kwargs = dict(kwargs)
         self.prompt = prompt
         self.answer_token = self.runtime.tokenizer(target)["input_ids"][0]
         trials = []
@@ -269,6 +270,14 @@ class TestTeachFact(unittest.TestCase):
         self.assertTrue(checks["kl_p95"]["passed"])
         self.assertIn("changed", result.summary)
         self.assertTrue(result.trials)
+
+    def test_solver_targets_twice_the_policy_margin(self):
+        session = FakeSession(winning=(5,))
+        result = teach_fact(session, "The capital is", " Paris")
+        self.assertEqual(result.status, "applied")
+        self.assertAlmostEqual(
+            session.last_search_kwargs["min_margin"], 0.5
+        )
 
     def test_panel_shift_rejects_and_rolls_back(self):
         session = FakeSession(winning=(5,), panel_shift=True)

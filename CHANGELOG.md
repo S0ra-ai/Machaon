@@ -271,6 +271,10 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   reports a `target_margin` check. This keeps a saved edit reproducible across
   CPU/MPS differences and bfloat16 storage rounding instead of only flipping
   the argmax by a fraction of a logit.
+- The direction solver now aims at twice the policy `min_margin`, leaving
+  headroom for bfloat16 storage. With the default policy, a Qwen2.5-0.5B edit
+  that previously saved at margin 0.125 now survives at 0.375 on MPS and 0.625
+  on CPU.
 - The Web console is now a single-page weight editor: **Teach a fact** is the
   primary action, and **Model**, **Edit**, **Weight program** and **Results**
   are native disclosures. The hero, onboarding strip, first-run guide and

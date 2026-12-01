@@ -622,8 +622,8 @@ if result.status != "applied":
 
 The policy defaults are `max_rel_norm=0.02`, `max_kl_p95=0.05`,
 `max_ppl_ratio=1.02`, `min_panel_agreement=0.875` and `min_margin=0.25`.
-The margin is the target logit minus the runner-up; a larger margin survives
-device and storage-dtype differences. `TeachResult.to_dict()`
+The margin is the target logit minus the runner-up; the solver aims at twice
+this policy value so bf16 storage still leaves the saved checkpoint above it. `TeachResult.to_dict()`
 retains every trial, ranking, check, warning and unmeasured metric. The result
 is JSON-safe and is the same object returned by the CLI, MCP and Web entry
 points.
