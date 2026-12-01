@@ -27,6 +27,32 @@ HF_ENDPOINT=https://hf-mirror.com python examples/gpt2_rome.py
 
 6개 바꿔쓰기는 모두 base model이 **원래** " Paris"라고 답하는 prompt입니다. 그렇지 않으면 이 숫자는 아무것도 측정하지 않습니다.
 
+## R10 · Apple Silicon CPU vs MPS {#r10-apple-silicon-cpu-vs-mps}
+
+같은 체크포인트, 같은 사실, 같은 정책에서 장치만 바꿉니다:
+
+```bash
+for device in cpu mps; do
+  /usr/bin/time -l python3 -m machaon.cli teach \
+    --model models/Qwen2.5-0.5B-Instruct \
+    --say "The capital of Portugal is -> Lisbon" \
+    --no-save --device "$device" --json > "teach-$device.json"
+done
+```
+
+2026-12-01, Apple M5, macOS, Python 3.9, torch 2.8.0,
+Qwen2.5-0.5B-Instruct(bf16)에서 측정했습니다.
+
+| device | wall | edit phase | peak RSS | layer | rel. Δ | margin |
+|---|---|---|---|---|---|---|
+| CPU | 17.25 s | 14.84 s | 1.57 GiB | 19 | 0.0070 | 0.500 |
+| MPS | **6.04 s** | **3.31 s** | **762 MiB** | 19 | 0.0105 | 0.500 |
+
+두 실행 모두 target, margin, budget, panel, KL을 통과합니다. MPS는 end-to-end로
+**2.9배**, 편집 단계에서 **4.5배** 빠르며 피크 RSS는 CPU의 **47%**입니다.
+선택되는 유효 delta가 다르므로(0.0070 vs 0.0105) MPS는 CPU와 비트 단위로
+일치하지 않습니다. 일정하게 유지되는 것은 솔버 경로가 아니라 수락 계약입니다.
+
 ## R2 · 두 모델, 공개 벤치마크
 
 같은 프로토콜, 같은 8회 편집, 같은 평가기. Target injection: 데이터셋에서 엔티티 token을 고르고 모델이 그것을 내도록 편집한 뒤 원 질문과 사람이 쓴 바꿔쓰기를 측정합니다.

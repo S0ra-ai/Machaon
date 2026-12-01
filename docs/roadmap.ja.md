@@ -46,7 +46,8 @@
 - [ ] 評価ハーネス駆動の層選択探索
 - [ ] OpenWSP writer の疎・構造化編集形式
 - [ ] 再現可能な編集実行の公開リーダーボード
-- [ ] Apple Silicon と CUDA のネイティブベンチマーク行列
+- [ ] Apple Silicon と CUDA のネイティブベンチマーク行列。Apple CPU vs MPS は
+      [RESULTS R10](RESULTS.ja.md#r10-apple-silicon-cpu-vs-mps) で測定済み。CUDA は未完了。
 
 ## 隣接ツール
 

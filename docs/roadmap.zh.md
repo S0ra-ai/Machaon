@@ -46,7 +46,8 @@
 - [ ] 由评估框架驱动的选层搜索
 - [ ] OpenWSP writer 的稀疏与结构化编辑形式
 - [ ] 可复现编辑运行的公开排行榜
-- [ ] Apple Silicon 与 CUDA 原生基准矩阵
+- [ ] Apple Silicon 与 CUDA 原生基准矩阵。Apple CPU vs MPS 已在
+      [RESULTS R10](RESULTS.zh.md#r10-apple-silicon-cpu-vs-mps) 测量；CUDA 仍待完成。
 
 ## 相邻工具
 

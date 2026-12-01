@@ -46,7 +46,8 @@
 - [ ] 평가 하네스 기반 레이어 선택 탐색
 - [ ] OpenWSP writer의 희소·구조화 편집 형식
 - [ ] 재현 가능한 편집 실행 공개 리더보드
-- [ ] Apple Silicon과 CUDA 네이티브 벤치마크 매트릭스
+- [ ] Apple Silicon과 CUDA 네이티브 벤치마크 매트릭스. Apple CPU vs MPS는
+      [RESULTS R10](RESULTS.ko.md#r10-apple-silicon-cpu-vs-mps)에서 측정했고 CUDA는 남아 있습니다.
 
 ## 인접 도구
 

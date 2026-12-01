@@ -40,6 +40,32 @@ HF_ENDPOINT=https://hf-mirror.com python examples/gpt2_rome.py
 | The capital of Italy is | Rome | Rome |
 | Water freezes at a temperature of | about | about |
 
+## R10 · Apple Silicon CPU vs MPS {#r10-apple-silicon-cpu-vs-mps}
+
+同一检查点、同一事实、同一策略，只改变设备：
+
+```bash
+for device in cpu mps; do
+  /usr/bin/time -l python3 -m machaon.cli teach \
+    --model models/Qwen2.5-0.5B-Instruct \
+    --say "The capital of Portugal is -> Lisbon" \
+    --no-save --device "$device" --json > "teach-$device.json"
+done
+```
+
+2026-12-01 在 Apple M5、macOS、Python 3.9、torch 2.8.0、
+Qwen2.5-0.5B-Instruct（bf16）上测得。
+
+| 设备 | 总耗时 | 编辑阶段 | 峰值 RSS | 层 | 相对 Δ | 余量 |
+|---|---|---|---|---|---|---|
+| CPU | 17.25 s | 14.84 s | 1.57 GiB | 19 | 0.0070 | 0.500 |
+| MPS | **6.04 s** | **3.31 s** | **762 MiB** | 19 | 0.0105 | 0.500 |
+
+两次运行都通过 target、margin、budget、panel 和 KL。MPS 端到端快 **2.9 倍**，
+编辑阶段快 **4.5 倍**，峰值 RSS 是 CPU 的 **47%**。两种设备选出的有效 delta
+不同（0.0070 vs 0.0105），所以 MPS 并非与 CPU 逐位一致；保持一致的是验收契约，
+而不是求解路径。
+
 ## R2 · 两个模型，公开基准
 
 同一协议、同样 8 次编辑、同一评估器。Target injection：从数据集中选一个实体 token，把模型编辑成输出它，然后测原问题和人工改写的问法。

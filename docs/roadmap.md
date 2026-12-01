@@ -85,7 +85,9 @@ ship. Every completed item has a test or a measured run behind it.
 
 - [ ] Larger measured benchmark coverage for the obstruction-vs-capability harness
 - [ ] A public leaderboard of reproducible edit runs
-- [ ] Native Apple Silicon and CUDA benchmark matrix
+- [ ] Native Apple Silicon and CUDA benchmark matrix. Apple CPU vs MPS is
+      measured in [RESULTS R10](RESULTS.md#r10-apple-silicon-cpu-vs-mps);
+      CUDA remains open.
 
 ## Adjacent tools
 

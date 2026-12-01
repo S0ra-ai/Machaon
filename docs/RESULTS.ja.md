@@ -27,6 +27,32 @@ HF_ENDPOINT=https://hf-mirror.com python examples/gpt2_rome.py
 
 6 つの言い換えはすべて base model が**もともと** " Paris" と答える prompt です。そうでなければこの数値は何も測っていません。
 
+## R10 · Apple Silicon CPU vs MPS {#r10-apple-silicon-cpu-vs-mps}
+
+同じチェックポイント、同じ事実、同じポリシーで、デバイスだけを変えます:
+
+```bash
+for device in cpu mps; do
+  /usr/bin/time -l python3 -m machaon.cli teach \
+    --model models/Qwen2.5-0.5B-Instruct \
+    --say "The capital of Portugal is -> Lisbon" \
+    --no-save --device "$device" --json > "teach-$device.json"
+done
+```
+
+2026-12-01、Apple M5、macOS、Python 3.9、torch 2.8.0、
+Qwen2.5-0.5B-Instruct（bf16）で測定。
+
+| device | wall | edit phase | peak RSS | layer | rel. Δ | margin |
+|---|---|---|---|---|---|---|
+| CPU | 17.25 s | 14.84 s | 1.57 GiB | 19 | 0.0070 | 0.500 |
+| MPS | **6.04 s** | **3.31 s** | **762 MiB** | 19 | 0.0105 | 0.500 |
+
+両方とも target、margin、budget、panel、KL を通過します。MPS は end-to-end で
+**2.9 倍**、編集フェーズで **4.5 倍**高速で、ピーク RSS は CPU の **47%** です。
+選ばれる有効な delta は異なる（0.0070 vs 0.0105）ため、MPS は CPU とビット単位で
+一致しません。一定なのは求解経路ではなく受け入れ契約です。
+
 ## R2 · 2 モデル、公開ベンチマーク
 
 同じプロトコル、同じ 8 編集、同じ評価器。Target injection：データセットから実体 token を選び、モデルがそれを出すよう編集し、元の質問と人手の言い換えを測ります。
