@@ -267,6 +267,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- A saved-check result whose answer reproduced but whose margin failed now
+  reports `status: margin_failed`, matching teaching and program runs.
 - Web weight-program cards localize `margin_failed`, `verification_failed`
   and the other run statuses instead of mixing a raw status token into the
   localized header. Failed statuses also turn the header red, and the job

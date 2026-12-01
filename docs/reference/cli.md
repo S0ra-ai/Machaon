@@ -67,6 +67,8 @@ fails. The human table prints each fact's margin and marks the low row.
 target-logit margin; missing margins fail the gate. `--no-margin-gate` reports
 accuracy alone. The JSON adds `min_margin`, `observed_min_margin`,
 `margin_passed` and `overall_passed` when a policy applies.
+`status` becomes `margin_failed` when the answer reproduced but the margin
+gate failed.
 
 ## `fetch`
 

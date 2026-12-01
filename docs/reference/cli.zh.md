@@ -62,6 +62,7 @@ JSON 输出包含 `passed`、`accuracy`、`answer_text` 和原始 metrics，人�
 `--min-margin 0.25` 还要求每条保存事实保留至少 0.25 的目标 logit
 余量；余量缺失同样失败。`--no-margin-gate` 只按准确率报告。带策略时 JSON 还会
 输出 `min_margin`、`observed_min_margin`、`margin_passed` 和 `overall_passed`。
+答案复现但余量门槛失败时，`status` 会变成 `margin_failed`。
 
 ## `fetch`
 

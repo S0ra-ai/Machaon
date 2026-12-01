@@ -24,6 +24,7 @@ def apply_margin_gate(
     """
     passed = bool(payload.get("passed"))
     if required is None:
+        payload.setdefault("status", "pass" if passed else "fail")
         payload["overall_passed"] = passed
         return payload
     required = float(required)
@@ -54,6 +55,10 @@ def apply_margin_gate(
     payload["observed_min_margin"] = min(values) if values else None
     payload["margin_passed"] = gate
     payload["overall_passed"] = passed and gate
+    if passed and not gate:
+        payload["status"] = "margin_failed"
+    elif "status" not in payload:
+        payload["status"] = "pass" if passed else "fail"
     return payload
 
 

@@ -66,7 +66,8 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 `--min-margin 0.25` は全事実に 0.25 以上の目標 logit 余量も要求し、余量が
 欠けても失敗します。`--no-margin-gate` は accuracy だけで報告します。ポリシー
 適用時は JSON に `min_margin`、`observed_min_margin`、`margin_passed`、
-`overall_passed` も含まれます。
+`overall_passed` も含まれます。答えが再現しても余量ゲートに失敗した場合、
+`status` は `margin_failed` になります。
 
 ## `fetch`
 

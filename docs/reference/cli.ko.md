@@ -65,7 +65,8 @@ machaon check --model ./models/qwen-many/final --facts facts.txt
 `--min-margin 0.25`는 모든 사실에 0.25 이상의 목표 logit 여유를 요구하며,
 여유가 없어도 실패합니다. `--no-margin-gate`는 정확도만 보고합니다. 정책이
 적용되면 JSON에 `min_margin`, `observed_min_margin`, `margin_passed`,
-`overall_passed`도 포함됩니다.
+`overall_passed`도 포함됩니다. 답이 재현되어도 여유 게이트가 실패하면 `status`가
+`margin_failed`가 됩니다.
 
 ## `fetch`
 
