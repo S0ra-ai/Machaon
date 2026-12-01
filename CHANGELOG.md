@@ -278,6 +278,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   fact check; the Web report card shows it beside the saved-byte verdict.
 - `machaon program` and the Web teach/program cards also show the resolved
   device.
+- The Web teach card ends with the model path and resolved device, matching the
+  saved-check and program cards.
 - A saved-check result whose answer reproduced but whose margin failed now
   reports `status: margin_failed`, matching teaching and program runs. A fact
   list marks the same status on each low-margin row.

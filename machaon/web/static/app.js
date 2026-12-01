@@ -1402,7 +1402,9 @@
         : "") +
       "</div>" +
       (checks ? '<div class="check-list">' + checks + "</div>" : "") +
-      warnings;
+      warnings +
+      '<p class="mono tiny">' + escapeHtml(result.model || "") +
+      (result.device ? " · " + escapeHtml(result.device) : "") + "</p>";
   }
 
   function renderGate(gate) {
