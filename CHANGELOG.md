@@ -280,7 +280,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
   keeps the accuracy-only verdict, and `machaon.check.apply_margin_gate` is the
   one shared gate behind all three surfaces. Results add
   `observed_min_margin`, and the Web card reports `FAIL · margin short` in red
-  with the match rate demoted to a detail.
+  with the match rate demoted to a detail. The API reference now documents
+  `machaon.check` directly.
 - The Web fact-check card shows the target-logit margin, and FIRST EDIT keeps a
   saved answer non-green when it reproduces below the 0.25 margin policy.
 - `machaon check` and the saved-byte verification lines now print the target-logit

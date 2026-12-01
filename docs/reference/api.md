@@ -730,6 +730,22 @@ parse_intent(text) -> dict
 `audit_checkpoint_edit` verifies both content addresses of an OpenWSP v1 edit
 against the base checkpoint, then recomputes the relative change independently.
 
+## Saved-checkpoint checks · `machaon.check`
+
+```python
+check_checkpoint(model, sentence=None, prompt=None, answer=None, *, dtype="auto",
+                 device=None, quantize=None, min_margin=None) -> dict
+check_facts(model, facts, *, dtype="auto", device=None, quantize=None,
+            min_margin=None) -> dict
+apply_margin_gate(payload, required=None) -> dict
+min_checked_margin(payload) -> float | None
+```
+
+`min_margin` applies the saved-byte policy: every fact must report a margin and
+meet it, so `overall_passed` is `passed and margin_passed`. A missing margin
+fails closed. The CLI, MCP server and Web console all call
+`apply_margin_gate`, so the result means the same thing on every surface.
+
 ## Checkpoints · `machaon.adapters`
 
 ```python

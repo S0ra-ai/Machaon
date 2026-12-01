@@ -641,6 +641,21 @@ gate_metrics(metrics) -> dict
 
 `audit_checkpoint_edit` 对照 base 检查 OpenWSP v1 编辑的两个内容地址，然后独立重算相对变化。
 
+## 保存检查点复验 · `machaon.check`
+
+```python
+check_checkpoint(model, sentence=None, prompt=None, answer=None, *, dtype="auto",
+                 device=None, quantize=None, min_margin=None) -> dict
+check_facts(model, facts, *, dtype="auto", device=None, quantize=None,
+            min_margin=None) -> dict
+apply_margin_gate(payload, required=None) -> dict
+min_checked_margin(payload) -> float | None
+```
+
+`min_margin` 应用保存字节策略：每条事实都必须报告余量并达标，所以
+`overall_passed` 等于 `passed and margin_passed`。余量缺失按失败处理。CLI、MCP
+和 Web 控制台都调用同一个 `apply_margin_gate`，因此同一结果在每个入口含义一致。
+
 ## 检查点 · `machaon.adapters`
 
 ```python

@@ -352,6 +352,22 @@ gate_metrics(metrics) -> dict
 
 `audit_checkpoint_edit` は OpenWSP v1 編集の 2 つの内容アドレスを base と照合し、相対変化を独立に再計算します。
 
+## 保存チェックポイント検証 · `machaon.check`
+
+```python
+check_checkpoint(model, sentence=None, prompt=None, answer=None, *, dtype="auto",
+                 device=None, quantize=None, min_margin=None) -> dict
+check_facts(model, facts, *, dtype="auto", device=None, quantize=None,
+            min_margin=None) -> dict
+apply_margin_gate(payload, required=None) -> dict
+min_checked_margin(payload) -> float | None
+```
+
+`min_margin` は保存バイトのポリシーを適用します。全事実が余量を報告して満たす
+必要があり、`overall_passed` は `passed and margin_passed` です。余量がない場合は
+失敗します。CLI、MCP、Web コンソールは同じ `apply_margin_gate` を呼ぶため、
+結果の意味は全入口で同じです。
+
 ## チェックポイント · `machaon.adapters`
 
 ```python
