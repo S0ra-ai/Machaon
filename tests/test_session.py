@@ -1,4 +1,6 @@
 """The agent-facing loop: baseline -> propose -> apply -> evaluate -> rollback."""
+import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -468,6 +470,21 @@ class TestQuantizedOpen(unittest.TestCase):
         )
         with self.assertRaisesRegex(ImportError, r"machaon\[hf,quantize\]"):
             session.evaluate(["The capital is"], [" Paris"])
+
+    def test_ninja_package_bin_is_added_to_path(self):
+        import machaon.session as session_module
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = ModuleType("ninja")
+            fake.BIN_DIR = tmp
+            with mock.patch.dict(sys.modules, {"ninja": fake}), \
+                 mock.patch.object(session_module.shutil, "which",
+                                   return_value=None), \
+                 mock.patch.dict(os.environ, {"PATH": "/usr/bin"}):
+                session_module._ensure_ninja_on_path()
+                self.assertEqual(
+                    os.environ["PATH"], tmp + os.pathsep + "/usr/bin"
+                )
 
     def test_missing_ninja_names_the_quantized_install(self):
         import machaon.runtime.hf as hf

@@ -13,7 +13,10 @@ applied until :meth:`apply` is called.
 """
 from __future__ import annotations
 
+import os
+import shutil
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
 import numpy as np
@@ -31,6 +34,19 @@ from .schema import Target
 from .wsp import WSPProtocol, assess_wsp, random_controls
 
 __all__ = ["Session", "SessionState", "BatchProposal", "ActionProposal"]
+
+
+def _ensure_ninja_on_path() -> None:
+    """Make the pip-installed ninja binary visible to torch's JIT loader."""
+    if shutil.which("ninja"):
+        return
+    try:
+        import ninja
+    except ImportError:
+        return
+    bin_dir = getattr(ninja, "BIN_DIR", None)
+    if bin_dir and Path(bin_dir).is_dir():
+        os.environ["PATH"] = str(bin_dir) + os.pathsep + os.environ.get("PATH", "")
 
 
 @dataclass
@@ -135,6 +151,7 @@ class Session:
         elif dtypes[dtype] is not None and quantize is None:
             kwargs["dtype"] = dtypes[dtype]
         if quantize is not None:
+            _ensure_ninja_on_path()
             try:
                 from transformers import QuantoConfig
             except ImportError as exc:

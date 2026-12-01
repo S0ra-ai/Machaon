@@ -41,7 +41,7 @@ uv pip install -e ".[dev,docs]" # 测试、lint、覆盖率、文档站
 预期结尾：
 
 ```
-Ran 645 tests ...
+Ran 646 tests ...
 ALL CHECKS PASSED
 ```
 

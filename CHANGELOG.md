@@ -360,6 +360,8 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The pip-installed `ninja` binary is added to `PATH` before quantized loading,
+  so `machaon[hf,quantize]` works without a separate PATH setup.
 - Quantized inference without Ninja now names
   `pip install "machaon[hf]" optimum-quanto ninja` instead of surfacing the raw
   torch C++ extension error.
